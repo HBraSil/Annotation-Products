@@ -12,6 +12,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.snapshots
+import com.google.firebase.functions.FirebaseFunctions
 import jakarta.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -34,24 +35,15 @@ class OwnerCodeRepositoryImpl @Inject constructor(
             return Result.failure(Exception("Sem conexão com a internet"))
         }
 
-        return try {
-            val firebaseUserUid = auth.currentUser?.uid ?: return Result.failure(Exception("Usuário não autenticado"))
-            val random = SecureRandom()
+        val firebaseUserUid = auth.currentUser?.uid
+            ?: return Result.failure(Exception("Usuário não autenticado"))
 
-            var code: String
+        val random = SecureRandom()
 
-            do {
-                code = random.nextInt(1_000_000)
-                    .toString()
-                    .padStart(6, '0')
-
-                val document = firestore
-                    .collection(FirestoreSchema.Collections.OWNER_CODES)
-                    .document(code)
-                    .get()
-                    .await()
-
-            } while (document.exists())
+        repeat(5) {
+            val code = random.nextInt(1_000_000)
+                .toString()
+                .padStart(6, '0')
 
             val now = System.currentTimeMillis()
 
@@ -62,25 +54,43 @@ class OwnerCodeRepositoryImpl @Inject constructor(
                 expiresAt = now + 2 * 60 * 1000
             )
 
-            firestore
-                .collection(FirestoreSchema.Collections.OWNER_CODES)
-                .document(code)
-                .set(ownerCode)
-                .await()
+            try {
+                firestore
+                    .collection(FirestoreSchema.Collections.OWNER_CODES)
+                    .document(code)
+                    .set(ownerCode)
+                    .await()
 
-            Result.success(ownerCode)
+                return Result.success(ownerCode)
 
-        } catch (e: FirebaseFirestoreException) {
-            if (e.code == FirebaseFirestoreException.Code.UNAVAILABLE) {
-                return Result.failure(
-                    Exception("Sem conexão com o servidor. Verifique sua internet.")
-                )
+            } catch (e: CancellationException) {
+                throw e
+
+            } catch (e: FirebaseFirestoreException) {
+                when (e.code) {
+                    FirebaseFirestoreException.Code.UNAVAILABLE -> {
+                        return Result.failure(
+                            Exception("Sem conexão com o servidor. Verifique sua internet.")
+                        )
+                    }
+
+                    FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
+                        // Pode ser colisão com um código existente.
+                        // Tenta gerar outro código.
+                        Log.w("OwnerCodeRepository", "Criação do código não permitida", e)
+                    }
+
+                    else -> return Result.failure(e)
+                }
+
+            } catch (e: Exception) {
+                return Result.failure(e)
             }
-
-            Result.failure(e)
-        } catch (e: Exception) {
-            Result.failure(Exception(e.message))
         }
+
+        return Result.failure(
+            Exception("Não foi possível gerar o código de vinculação.")
+        )
     }
 
 
@@ -112,101 +122,30 @@ class OwnerCodeRepositoryImpl @Inject constructor(
         }
     }
 
-
     override suspend fun verifyCode(code: String): Result<Boolean> {
         return try {
-            val owner = currentUserIsOwner()
 
-            if (owner == null) {
-                val ownerCode = isCodeWorking(code).getOrElse { trowable ->
-                    return Result.failure(trowable)
-                }
-
-                return linkSellerWithOwner(ownerCode)
-            }
-
-            return Result.success(false)
-        } catch (e: FirebaseFirestoreException) {
-            when (e.code) {
-                FirebaseFirestoreException.Code.UNAVAILABLE -> {
-                    Result.failure(Exception("Sem conexão com a internet"))
-                }
-
-                FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
-                    Result.failure(Exception("Sem permissão para acessar o banco de dados"))
-                }
-
-                else -> {
-                    Result.failure(e)
-                }
-            }
-        }  catch (e: Exception) {
-            Result.failure(e)
-        }
-    }
-
-
-    private suspend fun currentUserIsOwner(): User? {
-        val firebaseUserUid = auth.currentUser?.uid ?: return null
-
-
-        val document = firestore
-            .collection(FirestoreSchema.Collections.OWNERS)
-            .document(firebaseUserUid)
-            .get()
-            .await()
-
-        val owner = document.toObject(User::class.java)
-
-        return owner
-    }
-
-
-    private suspend fun isCodeWorking(code: String): Result<OwnerCode> {
-        val document = firestore
-            .collection(FirestoreSchema.Collections.OWNER_CODES)
-            .document(code)
-            .get()
-            .await()
-
-        if (!document.exists()) return Result.failure(Exception("Código não encontrado"))
-
-
-        val ownerCode = document.toObject(OwnerCode::class.java)
-            ?: return Result.failure(Exception("Código não encontrado"))
-
-
-        if (System.currentTimeMillis() >= ownerCode.expiresAt)
-            return Result.failure(Exception("Código expirado."))
-
-        return Result.success(ownerCode)
-    }
-
-
-    private suspend fun linkSellerWithOwner(
-        ownerCode: OwnerCode,
-    ): Result<Boolean> {
-
-        return try {
-
-            val firebaseUserUid = auth.currentUser?.uid
-                ?: return Result.failure(Exception("Usuário não autenticado."))
-
-            firestore
-                .collection(FirestoreSchema.Collections.USERS)
-                .document(firebaseUserUid)
-                .update(FirestoreSchema.UsersFields.OWNER_ID, ownerCode.ownerId)
+            val result = FirebaseFunctions
+                .getInstance("southamerica-east1")
+                .getHttpsCallable("linkSellerByCode")
+                .call(mapOf("code" to code.trim()))
                 .await()
 
-            Result.success(true)
+            val response = result.data as? Map<*, *>
+                ?: throw Exception("Resposta inválida do servidor")
+
+            val linked = response["linked"] as? Boolean
+                ?: throw Exception("Resposta inválida do servidor")
+
+            Result.success(linked)
 
         } catch (e: CancellationException) {
             throw e
-
         } catch (e: Exception) {
             Result.failure(e)
         }
     }
+
 
 
     override fun getSellersConnected(): Flow<Result<List<User>>> {
