@@ -1,6 +1,7 @@
 package com.example.anotafacil.presentation.seller_commissions
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,6 +45,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -92,27 +96,36 @@ fun SellerCommissionsContent(
     ) {
         Text(
             text = "Vendas dos vendedores",
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(horizontal = 16.dp)
         )
 
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(8.dp))
 
         SecondaryTabRow(
             selectedTabIndex = pagerState.currentPage,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            containerColor = MaterialTheme.colorScheme.onPrimary
         ) {
             tabs.forEachIndexed { index, tab ->
+                val isSelected = pagerState.currentPage == index
                 Tab(
-                    selected = pagerState.currentPage == index,
+                    selected = isSelected,
                     onClick = {
                         coroutineScope.launch {
                             pagerState.animateScrollToPage(index)
                         }
                     },
+                    modifier = Modifier.background(
+                        if (isSelected) MaterialTheme.colorScheme.surfaceContainerHigh
+                        else MaterialTheme.colorScheme.onPrimary
+                    ),
                     text = {
                         Text(
                             text = tab.title,
-                            style = MaterialTheme.typography.titleSmall
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 )
@@ -134,14 +147,259 @@ fun SellerCommissionsContent(
                 }
 
                 SellerCommissionTab.WEEKLY -> {
-                    // Item/tela de WEEKLY - ainda não faz nada
+                    WeeklyCommissionsContent(
+                        uiState = uiState,
+                        onCustomerClick = onCustomerClick
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CommissionWarningCard(
+    title: String,
+    description: String,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = colors.surfaceContainerLow,
+        border = BorderStroke(1.dp, colors.outlineVariant)
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            Icon(
+                imageVector = Icons.Default.Autorenew,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = Color(0xFF34C759)
+            )
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.onSurface
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+private data class DayItemUi(
+    val dayName: String,
+    val dayNumber: String,
+    val isEnabled: Boolean = true
+)
+
+@Composable
+private fun WeeklyDaysSelector(
+    selectedDayIndex: Int,
+    onDaySelected: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    val days = remember {
+        listOf(
+            DayItemUi("Dom", "29"),
+            DayItemUi("Seg", "30"),
+            DayItemUi("Ter", "01"),
+            DayItemUi("Qua", "02"),
+            DayItemUi("Qui", "03", isEnabled = false),
+            DayItemUi("Sex", "04", isEnabled = false),
+            DayItemUi("Sáb", "05", isEnabled = false)
+        )
+    }
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Escolha o dia",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = colors.onSurface
+            )
+
+            Text(
+                text = "Somente semana atual",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant
+            )
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            color = colors.surfaceContainerLow,
+            border = BorderStroke(1.dp, colors.outlineVariant)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 6.dp, horizontal = 4.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                days.forEachIndexed { index, day ->
+                    val isSelected = index == selectedDayIndex
+
                     Box(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 2.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(
+                                if (isSelected) Color(0xFF005A36) else Color.Transparent
+                            )
+                            .clickable(enabled = day.isEnabled) {
+                                onDaySelected(index)
+                            }
+                            .padding(vertical = 8.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        // Vazio por enquanto
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                text = day.dayName,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = when {
+                                    isSelected -> Color.White
+                                    !day.isEnabled -> colors.onSurfaceVariant.copy(alpha = 0.4f)
+                                    else -> colors.onSurface
+                                }
+                            )
+
+                            Spacer(modifier = Modifier.height(2.dp))
+
+                            Text(
+                                text = day.dayNumber,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                color = when {
+                                    isSelected -> Color.White
+                                    !day.isEnabled -> colors.onSurfaceVariant.copy(alpha = 0.4f)
+                                    else -> colors.onSurface
+                                }
+                            )
+                        }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeeklyCommissionsContent(
+    uiState: SellerCommissionsUiState,
+    onCustomerClick: (Uuid) -> Unit = {}
+) {
+    var selectedDayIndex by rememberSaveable { mutableStateOf(3) }
+    var expandedSellerId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val commissionsForSelectedDay = remember(uiState.commissions, uiState.weeklyDays, selectedDayIndex) {
+        if (uiState.weeklyDays.isNotEmpty() && selectedDayIndex < uiState.weeklyDays.size) {
+            uiState.weeklyDays[selectedDayIndex].sellers
+        } else {
+            uiState.commissions
+        }
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item {
+            CommissionWarningCard(
+                title = "Reinicia automaticamente no domingo",
+                description = "Selecione um dia abaixo para consultar as primeiras compras até sábado."
+            )
+        }
+
+        item {
+            WeeklyDaysSelector(
+                selectedDayIndex = selectedDayIndex,
+                onDaySelected = { selectedDayIndex = it }
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+        }
+
+        if (commissionsForSelectedDay.isEmpty()) {
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(
+                    text = "Nenhuma venda com comissão encontrada para este dia.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center
+                )
+            }
+        } else {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Vendedores com comissões (${commissionsForSelectedDay.size})",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Text(
+                        text = "Toque para ver clientes",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            items(
+                items = commissionsForSelectedDay,
+                key = { seller -> seller.sellerId }
+            ) { sellerCommission ->
+                SellerSalesCard(
+                    seller = sellerCommission,
+                    expanded = expandedSellerId == sellerCommission.sellerId,
+                    onSellerClick = {
+                        expandedSellerId = if (expandedSellerId == sellerCommission.sellerId) null else sellerCommission.sellerId
+                    },
+                    onCustomerClick = onCustomerClick
+                )
             }
         }
     }
@@ -162,13 +420,22 @@ private fun DailyCommissionsContent(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
+            CommissionWarningCard(
+                title = "Reinicia automaticamente à meia-noite",
+                description = "Ao final do dia, esta parte da tela terá os seus resultados zerados."
+            )
+
+            Spacer(Modifier.height(4.dp))
+        }
+
+        item {
             Text(
                 text = "Somente a primeira compra de cada cliente é considerada para comissão.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
         }
 
         if (uiState.commissions.isEmpty()) {
