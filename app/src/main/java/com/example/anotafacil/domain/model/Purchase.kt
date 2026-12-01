@@ -7,6 +7,8 @@ data class Purchase(
     val id: Uuid = Uuid.random(),
     val customerId: Uuid? = null,
     val ownerId: String = "",
+    val sellerId: String? = null,
+    val sellerName: String? = null,
     val purchaseDate: Long = 0,
     val totalAmount: Double = 0.0,
 )
@@ -14,6 +16,8 @@ data class Purchase(
 fun Purchase.toEntity() = PurchaseEntity(
     id = id,
     customerId = customerId ?: Uuid.random(),
+    sellerId = sellerId,
+    sellerName = sellerName,
     ownerId = ownerId,
     purchaseDate = purchaseDate,
     totalAmount = totalAmount,

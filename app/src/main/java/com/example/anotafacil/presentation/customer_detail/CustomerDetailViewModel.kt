@@ -168,6 +168,7 @@ class CustomerDetailViewModel @Inject constructor(
         }
     }
 
+
     fun selectEditProduct(product: Product) {
         _uiState.update { state ->
             val current = state.editFields.lastPurchasedProducts
@@ -185,6 +186,7 @@ class CustomerDetailViewModel @Inject constructor(
         }
     }
 
+
     fun increaseEditProductQuantity(product: Product) {
         _uiState.update { state ->
             val updated = state.editFields.lastPurchasedProducts.mapValues { (selected, quantity) ->
@@ -193,6 +195,7 @@ class CustomerDetailViewModel @Inject constructor(
             state.copy(editFields = state.editFields.copy(lastPurchasedProducts = updated))
         }
     }
+
 
     fun decreaseEditProductQuantity(product: Product) {
         _uiState.update { state ->
@@ -206,6 +209,7 @@ class CustomerDetailViewModel @Inject constructor(
             state.copy(editFields = state.editFields.copy(lastPurchasedProducts = updated))
         }
     }
+
 
     fun saveCustomerProfile() {
         val state = _uiState.value

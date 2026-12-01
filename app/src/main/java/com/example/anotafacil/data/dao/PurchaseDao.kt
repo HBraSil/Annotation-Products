@@ -8,6 +8,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import com.example.anotafacil.data.entity.CartItemEntity
 import com.example.anotafacil.data.entity.PurchaseEntity
+import com.example.anotafacil.domain.model.CommissionSaleData
 import com.example.anotafacil.domain.model.MonthlySalesData
 import com.example.anotafacil.domain.model.PurchaseWithItemsData
 import com.example.anotafacil.domain.model.SyncStatus
@@ -134,6 +135,54 @@ interface PurchaseDao {
         purchaseId: Uuid
     ): PurchaseEntity?
 
+
+    @Query("""
+    SELECT
+        p.sellerId AS sellerId,
+        COALESCE(p.sellerName, 'Vendedor') AS sellerName,
+        p.customerId AS customerId,
+        c.name AS customerName,
+        p.purchaseDate AS purchaseDate,
+        COALESCE(
+            (
+                SELECT SUM(ci.quantity)
+                FROM cart_item AS ci
+                WHERE ci.purchaseId = p.id
+            ), 0
+        ) AS productCount
+
+    FROM purchase AS p
+
+    INNER JOIN customer AS c
+        ON c.id = p.customerId
+
+    WHERE p.ownerId = :ownerId
+        AND p.sellerId IS NOT NULL
+
+        AND p.purchaseDate >= :startOfDay
+        AND p.purchaseDate < :startOfNextDay
+
+        AND NOT EXISTS (
+            SELECT 1
+            FROM purchase AS previous
+            WHERE previous.ownerId = p.ownerId
+                AND previous.customerId = p.customerId
+                AND (
+                    previous.purchaseDate < p.purchaseDate
+                    OR (
+                        previous.purchaseDate = p.purchaseDate
+                        AND previous.id < p.id
+                    )
+                )
+        )
+
+    ORDER BY p.purchaseDate ASC
+""")
+    fun getCommissionSales(
+        ownerId: String,
+        startOfDay: Long,
+        startOfNextDay: Long
+    ): Flow<List<CommissionSaleData>>
 
     @Query("DELETE FROM purchase")
     suspend fun deleteAll()

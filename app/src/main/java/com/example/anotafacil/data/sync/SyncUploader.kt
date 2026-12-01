@@ -9,6 +9,7 @@ import com.example.anotafacil.data.dao.PurchaseDao
 import com.example.anotafacil.domain.model.SyncStatus
 import com.google.firebase.firestore.FirebaseFirestore
 import jakarta.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
 
 class SyncUploader @Inject constructor(
@@ -192,13 +193,18 @@ class SyncUploader @Inject constructor(
 
 
     private suspend fun uploadPurchases(ownerId: String): Boolean {
-        val pendingPurchases = purchaseDao.getPurchasesBySyncStatus(SyncStatus.PENDING)
+        val pendingPurchases = purchaseDao.getPurchasesBySyncStatus(
+            SyncStatus.PENDING
+        )
 
         var success = true
 
         for (purchaseData in pendingPurchases) {
             try {
                 val purchase = purchaseData.purchase
+
+                // Evita enviar compras de outro proprietário.
+                if (purchase.ownerId != ownerId) continue
 
                 val items = purchaseData.items.map { itemData ->
                     mapOf(
@@ -219,6 +225,8 @@ class SyncUploader @Inject constructor(
                             "customerId" to purchase.customerId.toString(),
                             "purchaseDate" to purchase.purchaseDate,
                             "totalAmount" to purchase.totalAmount,
+                            "sellerId" to purchase.sellerId,
+                            "sellerName" to purchase.sellerName,
                             "items" to items
                         )
                     )
@@ -233,8 +241,12 @@ class SyncUploader @Inject constructor(
                     success = false
                 }
 
+            } catch (e: CancellationException) {
+                throw e
+
             } catch (e: Exception) {
                 success = false
+                Log.e("SyncUploader", "Erro ao enviar compra", e)
             }
         }
 

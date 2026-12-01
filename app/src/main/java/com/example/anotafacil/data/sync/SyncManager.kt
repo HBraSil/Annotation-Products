@@ -54,16 +54,19 @@ class SyncManager @Inject constructor(
 
             Log.d("SyncManager", "currentLocalUser: $currentLocalUser")
             val ownerId = currentLocalUser.currentOwnerUid ?: return Result.failure(Exception("Você não está mais conectado a um proprietário"))
+            val success = syncDownloader.downloadAll(ownerId)
 
-            Result.success(syncDownloader.downloadAll(ownerId))
+            if (!success) {
+                return Result.failure(Exception("Download incompleto. Tente novamente."))
+            }
+
+            Result.success(true)
         } catch (e: CancellationException) {
-            Log.d("Fail", "CAIU AQUI DOWNLOAD: ${e.message}")
             throw e
         } catch (e: FirebaseFirestoreException) {
             if (e.code == FirebaseFirestoreException.Code.UNAVAILABLE) {
                 return Result.failure(Exception("Sem conexão com a internet"))
             }
-            Log.d("Fail", "CAIU 12 DOWNLOAD: ${e.message}")
 
             Result.failure(Exception("Erro ao acessar o banco de dados remoto: ${e.message}"))
         } catch (e: Exception) {

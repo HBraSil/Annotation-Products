@@ -27,7 +27,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.anotafacil.domain.Response.SellerConnectionState
 import com.example.anotafacil.domain.model.WhichScreenToGo
 import com.example.anotafacil.presentation.MainActivityUiState
 import com.example.anotafacil.presentation.auth.ForgotPasswordScreen
@@ -47,6 +46,7 @@ import com.example.anotafacil.presentation.price_definition.PriceDefinitionScree
 import com.example.anotafacil.presentation.profile.ProfileScreen
 import com.example.anotafacil.presentation.profile.manage_sellers.ManageSellersScreen
 import com.example.anotafacil.presentation.sales_overview.SalesOverviewScreen
+import com.example.anotafacil.presentation.seller_commissions.SellerCommissionsScreen
 import com.example.anotafacil.ui.components.AnimatedBottomBar
 import com.example.anotafacil.ui.components.EasyNoteConfirmationDialog
 import com.example.anotafacil.ui.components.AnnotationProductsStatusDialog
@@ -65,6 +65,8 @@ enum class Screens(val route: String) {
     OWNER_CUSTOMERS("owner_customers"),
     SELLER_CUSTOMERS("seller_customers"),
 
+
+    SELLER_COMMISSIONS("seller_commissions"),
     SALES_OVERVIEW("sales_overview"),
     CUSTOMER_DETAIL("customer_detail"),
     NEW_PURCHASE("new_purchase"),
@@ -206,6 +208,7 @@ fun ProductsAnnotationApp(
             if (
                 backStackRoute == Screens.OWNER_HOME.route ||
                 backStackRoute == Screens.SALES_OVERVIEW.route ||
+                backStackRoute == Screens.SELLER_COMMISSIONS.route ||
                 backStackRoute == Screens.PROFILE.route
             ) {
                 AnimatedBottomBar(
@@ -533,6 +536,15 @@ fun ProductsAnnotationApp(
         composable(route = Screens.SALES_OVERVIEW.route) {
             SalesOverviewScreen(
                 onBackClick = {},
+            )
+        }
+
+
+        composable(route = Screens.SELLER_COMMISSIONS.route) {
+            SellerCommissionsScreen(
+                onCustomerClick = {
+                    navController.navigate("${Screens.CUSTOMER_DETAIL.route}/$it")
+                }
             )
         }
 

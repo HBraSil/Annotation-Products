@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Paid
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.QueryStats
 import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Paid
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.QueryStats
 import androidx.compose.material3.Icon
@@ -61,8 +63,14 @@ fun AnimatedBottomBar(
         BottomBarItem(
             iconSelected = Icons.Default.QueryStats,
             iconUnselected = Icons.Outlined.QueryStats,
-            label = "Relatório ",
+            label = "Relatório",
             router = Screens.SALES_OVERVIEW.route
+        ),
+        BottomBarItem(
+            iconSelected = Icons.Default.Paid,
+            iconUnselected = Icons.Outlined.Paid,
+            label = "Comissões",
+            router = Screens.SELLER_COMMISSIONS.route
         ),
         BottomBarItem(
             iconSelected = Icons.Default.Person,

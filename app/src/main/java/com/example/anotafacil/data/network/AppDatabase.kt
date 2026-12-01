@@ -35,7 +35,7 @@ import kotlin.coroutines.cancellation.CancellationException
         CartItemEntity::class,
         PaymentEntity::class
     ],
-    version = 13,
+    version = 14,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

@@ -18,6 +18,7 @@ import com.example.anotafacil.data.model.FirestorePurchase
 import com.example.anotafacil.data.network.AppDatabase
 import com.example.anotafacil.domain.model.SyncStatus
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Source
 import jakarta.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -73,7 +74,7 @@ class SyncDownloader @Inject constructor(
             .collection(FirestoreSchema.Collections.OWNERS)
             .document(ownerId)
             .collection(FirestoreSchema.OwnersCollections.CITIES)
-            .get()
+            .get(Source.SERVER)
             .await()
         Log.d("downloadCities", "depois de snapshot")
 
@@ -144,7 +145,7 @@ class SyncDownloader @Inject constructor(
             .document(ownerId)
             .collection("customers")
             .whereEqualTo("cityId", cityId.toString())
-            .get()
+            .get(Source.SERVER)
             .await()
 
         for (document in snapshot.documents) {
@@ -257,6 +258,8 @@ class SyncDownloader @Inject constructor(
                         id = purchaseId,
                         customerId = Uuid.parse(purchase.customerId),
                         ownerId = ownerId,
+                        sellerId = purchase.sellerId,
+                        sellerName = purchase.sellerName,
                         purchaseDate = purchase.purchaseDate,
                         totalAmount = purchase.totalAmount,
                         syncStatus = SyncStatus.SYNCED
@@ -293,49 +296,48 @@ class SyncDownloader @Inject constructor(
         cityId: Uuid
     ): Boolean {
 
+        val customers = customerDao.getCustomersByCity(cityId)
 
-            val customers = customerDao.getCustomersByCity(cityId)
+        for (customer in customers) {
 
-            for (customer in customers) {
+            val snapshot = firestore
+                .collection("owners")
+                .document(ownerId)
+                .collection("payments")
+                .whereEqualTo("customerId", customer.id.toString())
+                .get(Source.SERVER)
+                .await()
 
-                val snapshot = firestore
-                    .collection("owners")
-                    .document(ownerId)
-                    .collection("payments")
-                    .whereEqualTo("customerId", customer.id.toString())
-                    .get()
-                    .await()
+            for (document in snapshot.documents) {
 
-                for (document in snapshot.documents) {
+                val paymentId = Uuid.parse(document.id)
 
-                    val paymentId = Uuid.parse(document.id)
+                val payment = PaymentEntity(
+                    id = paymentId,
+                    customerId = Uuid.parse(
+                        document.getString("customerId") ?: continue
+                    ),
+                    paymentDate = document.getLong("paymentDate") ?: continue,
+                    amount = document.getDouble("amount") ?: continue,
+                    isTotalPayment = document.getBoolean("isTotalPayment") ?: continue,
+                    syncStatus = SyncStatus.SYNCED
+                )
 
-                    val payment = PaymentEntity(
-                        id = paymentId,
-                        customerId = Uuid.parse(
-                            document.getString("customerId") ?: continue
-                        ),
-                        paymentDate = document.getLong("paymentDate") ?: continue,
-                        amount = document.getDouble("amount") ?: continue,
-                        isTotalPayment = document.getBoolean("isTotalPayment") ?: continue,
-                        syncStatus = SyncStatus.SYNCED
-                    )
+                val localPayment =
+                    paymentDao.getPaymentById(paymentId)
 
-                    val localPayment =
-                        paymentDao.getPaymentById(paymentId)
-
-                    if (
-                        localPayment != null &&
-                        localPayment.syncStatus == SyncStatus.PENDING
-                    ) {
-                        continue
-                    }
-
-                    paymentDao.insertPayment(payment)
+                if (
+                    localPayment != null &&
+                    localPayment.syncStatus == SyncStatus.PENDING
+                ) {
+                    continue
                 }
-            }
 
-            return true
+                paymentDao.insertPayment(payment)
+            }
+        }
+
+        return true
 
     }
 
@@ -344,87 +346,53 @@ class SyncDownloader @Inject constructor(
 
     private suspend fun downloadProducts(ownerId: String): Boolean {
 
-            val snapshot = firestore
-                .collection("owners")
-                .document(ownerId)
-                .collection("products")
-                .get()
-                .await()
+        val snapshot = firestore
+            .collection("owners")
+            .document(ownerId)
+            .collection("products")
+            .get(Source.SERVER)
+            .await()
 
-            for (document in snapshot.documents) {
+        for (document in snapshot.documents) {
 
-                val productId = Uuid.parse(document.id)
-                val name = document.getString("name") ?: continue
-                val price = document.getLong("price")?.toInt() ?: continue
+            val productId = Uuid.parse(document.id)
+            val name = document.getString("name") ?: continue
+            val price = document.getLong("price")?.toInt() ?: continue
 
-                val localProduct = productDao.getById(productId, ownerId)
+            val localProduct = productDao.getById(productId, ownerId)
 
-                when {
-                    localProduct == null -> {
-                        productDao.insertAll(
-                            listOf(
-                                ProductEntity(
-                                    id = productId,
-                                    name = name,
-                                    price = price,
-                                    ownerId = ownerId,
-                                    syncStatus = SyncStatus.SYNCED
-                                )
-                            )
-                        )
-                    }
-
-                    localProduct.syncStatus == SyncStatus.SYNCED -> {
-                        productDao.updateProductPrice(
-                            localProduct.copy(
+            when {
+                localProduct == null -> {
+                    productDao.insertAll(
+                        listOf(
+                            ProductEntity(
+                                id = productId,
                                 name = name,
                                 price = price,
                                 ownerId = ownerId,
                                 syncStatus = SyncStatus.SYNCED
                             )
                         )
-                    }
+                    )
+                }
 
-                    localProduct.syncStatus == SyncStatus.PENDING -> {
-                        // Não sobrescreve alteração local pendente.
-                    }
+                localProduct.syncStatus == SyncStatus.SYNCED -> {
+                    productDao.updateProductPrice(
+                        localProduct.copy(
+                            name = name,
+                            price = price,
+                            ownerId = ownerId,
+                            syncStatus = SyncStatus.SYNCED
+                        )
+                    )
+                }
+
+                localProduct.syncStatus == SyncStatus.PENDING -> {
+                    // Não sobrescreve alteração local pendente.
                 }
             }
-
-            return true
-    }
-
-
-    private suspend fun downloadCustomerDeletions(
-        ownerId: String,
-        cityId: Uuid
-    ): Boolean {
-        return try {
-            val snapshot = firestore
-                .collection("owners")
-                .document(ownerId)
-                .collection("customerDeletions")
-                .whereEqualTo("cityId", cityId.toString())
-                .get()
-                .await()
-
-            for (document in snapshot.documents) {
-                val customerId = Uuid.parse(document.id)
-
-                customerDao.deleteCustomer(customerId)
-            }
-
-            true
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.e(
-                "CustomerSync",
-                "Erro ao processar exclusões de clientes",
-                e
-            )
-            false
         }
-    }
 
+        return true
+    }
 }

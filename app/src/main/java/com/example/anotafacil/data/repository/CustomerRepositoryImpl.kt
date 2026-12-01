@@ -8,6 +8,7 @@ import com.example.anotafacil.data.dao.PurchaseDao
 import com.example.anotafacil.data.entity.toDomain
 import com.example.anotafacil.data.network.AppDatabase
 import com.example.anotafacil.domain.model.CartItem
+import com.example.anotafacil.domain.model.CommissionSaleData
 import com.example.anotafacil.domain.model.Customer
 import com.example.anotafacil.domain.model.Payment
 import com.example.anotafacil.domain.model.Purchase
@@ -158,6 +159,20 @@ class CustomerRepositoryImpl @Inject constructor(
         }
     }
 
+
+    override fun observeCommissionSales(
+        ownerId: String,
+        startOfDay: Long,
+        startOfNextDay: Long
+    ): Flow<List<CommissionSaleData>> {
+        return purchaseDao.getCommissionSales(
+            ownerId = ownerId,
+            startOfDay = startOfDay,
+            startOfNextDay = startOfNextDay
+        )
+    }
+
+
     override suspend fun updateCustomer(customer: Customer): Int {
         return customerDao.updateCustomer(customer.toCustomerEntity())
 
@@ -283,26 +298,4 @@ class CustomerRepositoryImpl @Inject constructor(
             customerRows > 0 && purchaseRow > 0 && paymentId > 0
         }
     }
-
-
-    /*private suspend fun getOwnerId(): Result<String> {
-        val firebaseUid = auth.currentUser?.uid
-            ?: return Result.failure(
-                Exception("Usuário não está autenticado")
-            )
-
-        val user = userRepository.getCurrentUser(firebaseUid)
-            .getOrElse {
-                return Result.failure(it)
-            }
-
-
-        return if (user.currentOwnerUid.isNullOrBlank()) {
-            Result.failure(
-                Exception("Não foi possível identificar o proprietário")
-            )
-        } else {
-            Result.success(user.currentOwnerUid)
-        }
-    }*/
 }

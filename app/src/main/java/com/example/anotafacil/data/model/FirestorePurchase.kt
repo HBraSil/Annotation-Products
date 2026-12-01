@@ -5,6 +5,8 @@ data class FirestorePurchase(
     val customerId: String = "",
     val purchaseDate: Long = 0,
     val totalAmount: Double = 0.0,
+    val sellerId: String? = null,
+    val sellerName: String? = null,
     val items: List<FirestoreCartItem> = emptyList()
 )
 

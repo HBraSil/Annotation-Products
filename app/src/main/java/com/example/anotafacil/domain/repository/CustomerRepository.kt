@@ -1,6 +1,7 @@
 package com.example.anotafacil.domain.repository
 
 import com.example.anotafacil.domain.model.CartItem
+import com.example.anotafacil.domain.model.CommissionSaleData
 import com.example.anotafacil.domain.model.Customer
 import com.example.anotafacil.domain.model.Payment
 import com.example.anotafacil.domain.model.Purchase
@@ -30,6 +31,12 @@ interface CustomerRepository {
 
     suspend fun newPurchase(purchase: Purchase): Result<Unit>
 
+    fun observeCommissionSales(
+        ownerId: String,
+        startOfDay: Long,
+        startOfNextDay: Long,
+    ): Flow<List<CommissionSaleData>>
+
     suspend fun updateCustomer(customer: Customer): Int
 
     suspend fun payOffTotalDebt(customer: Customer, payment: Payment): Pair<Int, Long>
@@ -46,5 +53,9 @@ interface CustomerRepository {
 
     fun searchCustomer(query: String, cityId: Uuid?): Flow<List<Customer>>
 
-    suspend fun partialPayment(customer: Customer, purchase: Purchase, partialPayment: Payment): Boolean
+    suspend fun partialPayment(
+        customer: Customer,
+        purchase: Purchase,
+        partialPayment: Payment,
+    ): Boolean
 }

@@ -23,6 +23,8 @@ data class PurchaseEntity(
     val id: Uuid = Uuid.NIL,
     val customerId: Uuid = Uuid.NIL,
     val ownerId: String = "",
+    val sellerId: String? = null,
+    val sellerName: String? = null,
     val purchaseDate: Long = 0,
     val totalAmount: Double = 0.0,
     val syncStatus: SyncStatus = SyncStatus.PENDING
@@ -34,4 +36,6 @@ fun PurchaseEntity.toDomain() = Purchase(
     ownerId = ownerId,
     purchaseDate = purchaseDate,
     totalAmount = totalAmount,
+    sellerId = sellerId,
+    sellerName = sellerName
 )

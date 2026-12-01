@@ -8,6 +8,7 @@ import com.example.anotafacil.domain.repository.CustomerRepository
 import com.example.anotafacil.domain.repository.UserRepository
 import jakarta.inject.Inject
 
+
 class NewPurchaseUseCase @Inject constructor(
     private val userRepository: UserRepository,
     private val customerRepository: CustomerRepository
@@ -17,20 +18,23 @@ class NewPurchaseUseCase @Inject constructor(
         purchase: Purchase
     ): Result<Unit> {
 
-        val remoteUser = userRepository.getCurrentUser().getOrElse {
+        val currentUser = userRepository.getCurrentUser().getOrElse {
             return Result.failure(it)
         }
 
-        if (remoteUser.currentOwnerUid == null) {
-            return Result.failure(Exception("Você não está mais conectado a um proprietário"))
-        }
+        val ownerId = currentUser.currentOwnerUid
+            ?: return Result.failure(
+                Exception("Você não está mais conectado a um proprietário")
+            )
 
+        val isSeller = currentUser.role == UserRole.SELLER
 
-        val purchaseWithOwner = purchase.copy(
-            ownerId = remoteUser.currentOwnerUid
-                ?: return Result.failure(Exception("Você não está mais conectado a um proprietário"))
+        val purchaseWithUser = purchase.copy(
+            ownerId = ownerId,
+            sellerId = if (isSeller) currentUser.uid else null,
+            sellerName = if (isSeller) currentUser.name else null
         )
 
-        return customerRepository.newPurchase(purchaseWithOwner)
+        return customerRepository.newPurchase(purchaseWithUser)
     }
 }
