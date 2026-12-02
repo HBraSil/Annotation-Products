@@ -25,8 +25,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Autorenew
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -38,6 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -94,11 +97,50 @@ fun SellerCommissionsContent(
             .fillMaxSize()
             .padding(top = 26.dp)
     ) {
-        Text(
-            text = "Vendas dos vendedores",
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .background(
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = RoundedCornerShape(14.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.People,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.size(26.dp)
+                )
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = "Comissões",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                Text(
+                    text = "Resumo diário e semanal da equipe",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
 
         Spacer(Modifier.height(8.dp))
 
@@ -156,6 +198,8 @@ fun SellerCommissionsContent(
         }
     }
 }
+
+
 
 @Composable
 private fun CommissionWarningCard(
@@ -323,7 +367,7 @@ private fun WeeklyCommissionsContent(
     uiState: SellerCommissionsUiState,
     onCustomerClick: (Uuid) -> Unit = {}
 ) {
-    var selectedDayIndex by rememberSaveable { mutableStateOf(3) }
+    var selectedDayIndex by rememberSaveable { mutableIntStateOf(3) }
     var expandedSellerId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val commissionsForSelectedDay = remember(uiState.commissions, uiState.weeklyDays, selectedDayIndex) {
@@ -404,6 +448,8 @@ private fun WeeklyCommissionsContent(
         }
     }
 }
+
+
 
 @Composable
 private fun DailyCommissionsContent(
