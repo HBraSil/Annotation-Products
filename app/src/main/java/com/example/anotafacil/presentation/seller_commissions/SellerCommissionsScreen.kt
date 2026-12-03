@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -25,7 +26,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Autorenew
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.People
@@ -62,6 +62,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.anotafacil.domain.model.CommissionSaleData
 import com.example.anotafacil.domain.usecase.SellerCommission
 import kotlinx.coroutines.launch
+import java.util.Calendar
 import kotlin.uuid.Uuid
 
 private enum class SellerCommissionTab(val title: String) {
@@ -95,13 +96,13 @@ fun SellerCommissionsContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = 26.dp)
+            .statusBarsPadding()
     ) {
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp),
+                .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -109,7 +110,7 @@ fun SellerCommissionsContent(
                 modifier = Modifier
                     .size(48.dp)
                     .background(
-                        color = MaterialTheme.colorScheme.primaryContainer,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         shape = RoundedCornerShape(14.dp)
                     ),
                 contentAlignment = Alignment.Center
@@ -117,7 +118,7 @@ fun SellerCommissionsContent(
                 Icon(
                     imageVector = Icons.Default.People,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.secondary,
+                    tint = MaterialTheme.colorScheme.primaryContainer,
                     modifier = Modifier.size(26.dp)
                 )
             }
@@ -159,7 +160,7 @@ fun SellerCommissionsContent(
                         }
                     },
                     modifier = Modifier.background(
-                        if (isSelected) MaterialTheme.colorScheme.surfaceContainerHigh
+                        if (isSelected) MaterialTheme.colorScheme.secondary.copy(0.8f)
                         else MaterialTheme.colorScheme.onPrimary
                     ),
                     text = {
@@ -167,7 +168,7 @@ fun SellerCommissionsContent(
                             text = tab.title,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 )
@@ -212,8 +213,8 @@ private fun CommissionWarningCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = colors.surfaceContainerLow,
-        border = BorderStroke(1.dp, colors.outlineVariant)
+        color = Color.Transparent,
+        //border = BorderStroke(1.dp, colors.outlineVariant)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -263,16 +264,28 @@ private fun WeeklyDaysSelector(
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
-    val days = remember {
-        listOf(
-            DayItemUi("Dom", "29"),
-            DayItemUi("Seg", "30"),
-            DayItemUi("Ter", "01"),
-            DayItemUi("Qua", "02"),
-            DayItemUi("Qui", "03", isEnabled = false),
-            DayItemUi("Sex", "04", isEnabled = false),
-            DayItemUi("Sáb", "05", isEnabled = false)
-        )
+    val currentDayIndex = remember {
+        val cal = Calendar.getInstance()
+        cal.get(Calendar.DAY_OF_WEEK) - 1
+    }
+
+    val days = remember(currentDayIndex) {
+        val cal = Calendar.getInstance()
+        cal.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY)
+
+        val dayNames = listOf("Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb")
+
+        (0..6).map { i ->
+            val dayName = dayNames[i]
+            val dayNumber = cal.get(Calendar.DAY_OF_MONTH).toString().padStart(2, '0')
+            val isEnabled = i <= currentDayIndex
+            cal.add(Calendar.DAY_OF_MONTH, 1)
+            DayItemUi(
+                dayName = dayName,
+                dayNumber = dayNumber,
+                isEnabled = isEnabled
+            )
+        }
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -300,8 +313,8 @@ private fun WeeklyDaysSelector(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            color = colors.surfaceContainerLow,
-            border = BorderStroke(1.dp, colors.outlineVariant)
+            color = colors.secondary.copy(0.2f),
+            //border = BorderStroke(1.dp, colors.outlineVariant)
         ) {
             Row(
                 modifier = Modifier
@@ -367,7 +380,12 @@ private fun WeeklyCommissionsContent(
     uiState: SellerCommissionsUiState,
     onCustomerClick: (Uuid) -> Unit = {}
 ) {
-    var selectedDayIndex by rememberSaveable { mutableIntStateOf(3) }
+    val currentDayIndex = remember {
+        val cal = Calendar.getInstance()
+        cal.get(Calendar.DAY_OF_WEEK) - 1
+    }
+
+    var selectedDayIndex by rememberSaveable { mutableIntStateOf(currentDayIndex) }
     var expandedSellerId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val commissionsForSelectedDay = remember(uiState.commissions, uiState.weeklyDays, selectedDayIndex) {
@@ -448,8 +466,6 @@ private fun WeeklyCommissionsContent(
         }
     }
 }
-
-
 
 @Composable
 private fun DailyCommissionsContent(
@@ -576,7 +592,7 @@ private fun SellerSalesCard(
                     .semantics {
                         stateDescription = if (expanded) "Expandido" else "Recolhido"
                     }
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                    .padding(horizontal = 10.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
@@ -657,6 +673,10 @@ private fun SellerSalesCard(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .padding(horizontal = 10.dp)
+                                .background(
+                                    colors.onPrimary
+                                )
                                 .clickable(
                                     interactionSource = null,
                                     indication = null,

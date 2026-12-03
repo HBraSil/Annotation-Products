@@ -51,7 +51,12 @@ fun AnnotationProductsStatusDialog(
             ) {
                 Column(
                     modifier = Modifier
-                        .padding(top = 36.dp, bottom = 28.dp, start = 24.dp, end = 24.dp),
+                        .padding(
+                            top = 36.dp,
+                            bottom = 28.dp,
+                            start = 24.dp,
+                            end = 24.dp
+                        ),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     // Ícone de Check com fundo azul circular
@@ -85,12 +90,18 @@ fun AnnotationProductsStatusDialog(
 
                     Spacer(modifier = Modifier.height(28.dp))
 
-                    EasyNoteButtonWithoutRippleEffect(
-                        modifier = Modifier.fillMaxWidth().align(Alignment.End),
-                        text = confirmButtonText,
-                        contentColor = confirmButtonTextColor,
-                        onClick = confirmClick
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        EasyNoteButtonWithoutRippleEffect(
+                            modifier = Modifier.width(100.dp),
+                            text = confirmButtonText,
+                            contentColor = confirmButtonTextColor,
+                            containerButtonColor = confirmButtonContainerColor,
+                            onClick = confirmClick
+                        )
+                    }
                 }
             }
     }

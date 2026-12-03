@@ -133,7 +133,8 @@ fun CustomerDetailContent(
                         }
                         DropdownMenu(
                             expanded = menuExpanded,
-                            onDismissRequest = { menuExpanded = false }
+                            onDismissRequest = { menuExpanded = false },
+                            containerColor = MaterialTheme.colorScheme.onPrimary
                         ) {
                             DropdownMenuItem(
                                 text = { Text("Histórico") },
@@ -144,6 +145,10 @@ fun CustomerDetailContent(
                                     menuExpanded = false
                                     onHistoryClick(uiState.customer.id)
                                 }
+                            )
+                            HorizontalDivider(
+                                color = MaterialTheme.colorScheme.secondary,
+                                thickness = 1.dp
                             )
                             DropdownMenuItem(
                                 text = { Text("Editar perfil") },

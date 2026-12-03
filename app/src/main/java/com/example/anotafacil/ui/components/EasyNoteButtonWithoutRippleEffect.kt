@@ -25,6 +25,7 @@ fun EasyNoteButtonWithoutRippleEffect(
     text: String,
     textStyle: TextStyle = MaterialTheme.typography.labelLarge,
     contentColor: Color,
+    containerButtonColor: Color = Color.Transparent,
     icon: @Composable (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
@@ -34,7 +35,8 @@ fun EasyNoteButtonWithoutRippleEffect(
             onClick = onClick,
             modifier = modifier,
             colors = ButtonDefaults.textButtonColors(
-                contentColor = contentColor
+                contentColor = contentColor,
+                containerColor = containerButtonColor
             )
         ) {
             if (icon != null) {
