@@ -1,5 +1,11 @@
 package com.example.anotafacil.presentation.customers
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -45,6 +51,7 @@ import java.util.TimeZone
 @Composable
 fun AddNewCustomerScreen(
     uiState: CustomersUiState = CustomersUiState(),
+    isOwner: Boolean = true,
     title: String = "Novo Cliente",
     submitButtonText: String = "Criar Cliente",
     successMessage: String = "Cliente adicionado com sucesso!",
@@ -157,17 +164,19 @@ fun AddNewCustomerScreen(
                         )
                     }
 
-                    Spacer(Modifier.height(40.dp))
+                    if (isOwner) {
+                        Spacer(Modifier.height(40.dp))
 
-                    LastPurchaseHistorySection(
-                        uiState = uiState.addNewCustomersField,
-                        onProductSelected = onLastPurchaseProductSelected,
-                        onPurchaseDateChange = onLastPurchaseDateChange,
-                        onOpeningDebtChange = onOpeningDebtChange,
-                        lastPaymentContent = lastPaymentContent,
-                        onIncreaseQuantityClick = onIncreaseQuantityClick,
-                        onDecreaseQuantityClick = onDecreaseQuantityClick
-                    )
+                        ExpandableLastPurchaseSection(
+                            uiState = uiState.addNewCustomersField,
+                            onProductSelected = onLastPurchaseProductSelected,
+                            onPurchaseDateChange = onLastPurchaseDateChange,
+                            onOpeningDebtChange = onOpeningDebtChange,
+                            lastPaymentContent = lastPaymentContent,
+                            onIncreaseQuantityClick = onIncreaseQuantityClick,
+                            onDecreaseQuantityClick = onDecreaseQuantityClick
+                        )
+                    }
 
                     Spacer(Modifier.height(24.dp))
                 }
@@ -225,6 +234,111 @@ fun AddNewCustomerScreen(
             confirmClick = onDismissOverlayCreatedCustomer,
             onDismiss = onDismissOverlayCreatedCustomer,
         )
+    }
+}
+
+
+@Composable
+private fun ExpandableLastPurchaseSection(
+    uiState: AddNewCustomersField,
+    onProductSelected: (Product) -> Unit,
+    onPurchaseDateChange: (Long?) -> Unit,
+    onOpeningDebtChange: (String) -> Unit,
+    onIncreaseQuantityClick: (Product) -> Unit,
+    onDecreaseQuantityClick: (Product) -> Unit,
+    modifier: Modifier = Modifier,
+    lastPaymentContent: @Composable () -> Unit = {},
+) {
+    val hasInitialData = remember(uiState) {
+        uiState.lastPurchasedProducts.isNotEmpty() ||
+                uiState.lastPurchaseDateMillis != null ||
+                (uiState.openingDebt.text.isNotBlank() &&
+                        uiState.openingDebt.text != "R$ 0,00" &&
+                        uiState.openingDebt.text != "R$ 0.00")
+    }
+
+    var isExpanded by rememberSaveable(hasInitialData) { mutableStateOf(hasInitialData) }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Surface(
+            onClick = { isExpanded = !isExpanded },
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+            border = BorderStroke(
+                width = 1.dp,
+                color = if (isExpanded) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                else MaterialTheme.colorScheme.outlineVariant
+            ),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = if (isExpanded) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                    else MaterialTheme.colorScheme.surface,
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Outlined.ReceiptLong,
+                            contentDescription = null,
+                            tint = if (isExpanded) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "O cliente já possui compra anterior?",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = if (isExpanded) "Toque para recolher" else "Toque para registrar produtos, data e saldo",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                Switch(
+                    checked = isExpanded,
+                    onCheckedChange = { isExpanded = it },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                        checkedTrackColor = MaterialTheme.colorScheme.primary
+                    )
+                )
+            }
+        }
+
+        AnimatedVisibility(
+            visible = isExpanded,
+            enter = fadeIn(animationSpec = tween(300)) + expandVertically(animationSpec = tween(300)),
+            exit = fadeOut(animationSpec = tween(250)) + shrinkVertically(animationSpec = tween(250))
+        ) {
+            LastPurchaseHistorySection(
+                uiState = uiState,
+                onProductSelected = onProductSelected,
+                onPurchaseDateChange = onPurchaseDateChange,
+                onOpeningDebtChange = onOpeningDebtChange,
+                lastPaymentContent = lastPaymentContent,
+                onIncreaseQuantityClick = onIncreaseQuantityClick,
+                onDecreaseQuantityClick = onDecreaseQuantityClick
+            )
+        }
     }
 }
 

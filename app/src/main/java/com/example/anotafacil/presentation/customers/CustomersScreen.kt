@@ -80,6 +80,7 @@ fun OwnerCustomersScreen(
     CustomersContent(
         customerUiState = customerUiState,
         currentCity = customerUiState.currentCity ?: City(),
+        isOwner = true,
         allowDeleteCustomer = true,
         onBackClick = onBackClick,
         goToCustomerDetailScreen = goToCustomerDetailScreen,
@@ -107,6 +108,8 @@ fun SellerCustomersScreen(
     CustomersContent(
         customerUiState = customerUiState,
         currentCity = customerUiState.currentCity ?: City(),
+        isOwner = false,
+        allowDeleteCustomer = false,
         onBackClick = onBackClick,
         goToCustomerDetailScreen = goToCustomerDetailScreen,
         onCustomerUiEvent = customersViewModel::customersEvent,
@@ -122,7 +125,8 @@ fun SellerCustomersScreen(
 fun CustomersContent(
     customerUiState: CustomersUiState = CustomersUiState(),
     currentCity: City = City(),
-    allowDeleteCustomer: Boolean = false,
+    isOwner: Boolean = true,
+    allowDeleteCustomer: Boolean = isOwner,
     onBackClick: () -> Unit = {},
     goToCustomerDetailScreen: (Uuid?) -> Unit = {},
     onCustomerUiEvent: (CustomersUiEvent) -> Unit = {},
@@ -252,6 +256,7 @@ fun CustomersContent(
         if (customerUiState.showModalCreateCustomer) {
             AddNewCustomerScreen(
                 uiState = customerUiState,
+                isOwner = isOwner,
                 onDismissOverlayCreatedCustomer = { onCustomerUiEvent(CustomersUiEvent.OnDismissOverlayCreatedCustomer) },
                 onNameChange = { onCustomerUiEvent(CustomersUiEvent.OnNameChange(it)) },
                 onExtraInfoChange = { onCustomerUiEvent(CustomersUiEvent.OnExtraInfoChange(it)) },
