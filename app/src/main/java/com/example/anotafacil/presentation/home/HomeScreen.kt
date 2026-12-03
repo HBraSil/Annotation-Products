@@ -623,7 +623,7 @@ fun ProfileOptionsMenu(
 
             DropdownMenuItem(
                 text = {
-                    Text("Sair do app")
+                    Text("Sair dessa conta")
                 },
                 leadingIcon = {
                     Icon(

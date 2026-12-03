@@ -86,7 +86,7 @@ fun ProfileScreen(
             onSignOutClick()
             profileViewModel.signOut()
         },
-        goToAccountProfile = goToAccountProfile,
+        goToAccountProfile = goToAccountProfile
     )
 }
 

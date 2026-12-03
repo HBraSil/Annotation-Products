@@ -134,7 +134,7 @@ fun SellerCommissionsContent(
                 )
 
                 Text(
-                    text = "Resumo diário e semanal da equipe",
+                    text = "Resumo diário e semanal",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

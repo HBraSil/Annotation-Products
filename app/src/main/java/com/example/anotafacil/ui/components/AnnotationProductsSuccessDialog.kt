@@ -85,28 +85,12 @@ fun AnnotationProductsStatusDialog(
 
                     Spacer(modifier = Modifier.height(28.dp))
 
-
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.CenterEnd
-                    ) {
-                        Button(
-                            onClick = confirmClick,
-                            colors = ButtonDefaults.buttonColors(
-                                contentColor = confirmButtonTextColor,
-                                containerColor = confirmButtonContainerColor
-                            ),
-                            shape = RoundedCornerShape(24.dp),
-                            contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
-                            modifier = Modifier.height(48.dp)
-                        ) {
-                            Text(
-                                text = confirmButtonText,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
+                    EasyNoteButtonWithoutRippleEffect(
+                        modifier = Modifier.fillMaxWidth().align(Alignment.End),
+                        text = confirmButtonText,
+                        contentColor = confirmButtonTextColor,
+                        onClick = confirmClick
+                    )
                 }
             }
     }

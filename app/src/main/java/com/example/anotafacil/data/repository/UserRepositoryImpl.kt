@@ -96,7 +96,10 @@ class UserRepositoryImpl @Inject constructor(
                         }
                     )
                 }
-        }.stateIn(
+        }
+            .catch { error ->
+                if (error is CancellationException) throw error
+            }.stateIn(
             repositoryScope,
             SharingStarted.WhileSubscribed(),
             Result.success(null)
@@ -313,16 +316,8 @@ class UserRepositoryImpl @Inject constructor(
     }
 
 
-    override fun observeCurrentUser(): Flow<Result<User>> {
-        return observeUserDao.map { resultSeller ->
-            if (resultSeller.isFailure) return@map Result.failure(resultSeller.exceptionOrNull()!!)
-
-            val seller = resultSeller.getOrNull()
-                ?: return@map Result.failure(Exception("Erro ao obter informações do vendedor"))
-
-
-            Result.success(seller)
-        }
+    override fun observeCurrentUser(): Flow<Result<User?>> {
+        return observeUserDao
     }
 
 

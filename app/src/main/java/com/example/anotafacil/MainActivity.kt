@@ -14,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.anotafacil.data.util.AppForegroundManager
-import com.example.anotafacil.presentation.MainActivityViewModel
 import com.example.anotafacil.ui.theme.AnotacoesDeProdutosTheme
 import dagger.hilt.android.AndroidEntryPoint
 import jakarta.inject.Inject
@@ -27,7 +26,6 @@ class MainActivity : ComponentActivity() {
     lateinit var appForegroundManager: AppForegroundManager
 
     val mainActivityViewModel: MainActivityViewModel by viewModels()
-
 
 
 
@@ -57,7 +55,6 @@ class MainActivity : ComponentActivity() {
                 .mainActivityUiState
                 .collectAsState()
 
-            Log.d("MainActivity", "mainActivityUiState: ${mainActivityUiState.navigateToOwner}")
 
 
             AnotacoesDeProdutosTheme {

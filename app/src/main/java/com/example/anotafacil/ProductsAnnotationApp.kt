@@ -28,7 +28,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.anotafacil.domain.model.WhichScreenToGo
-import com.example.anotafacil.presentation.MainActivityUiState
 import com.example.anotafacil.presentation.auth.ForgotPasswordScreen
 import com.example.anotafacil.presentation.auth.LoginScreen
 import com.example.anotafacil.presentation.auth.SignUpScreen

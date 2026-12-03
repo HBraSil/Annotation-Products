@@ -1,9 +1,8 @@
-package com.example.anotafacil.presentation
+package com.example.anotafacil
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.anotafacil.Screens
 import com.example.anotafacil.data.billing.BillingManager
 import com.example.anotafacil.data.datastore.LastScreenDatastore
 import com.example.anotafacil.domain.datastore.UserDataStore
@@ -56,20 +55,18 @@ class MainActivityViewModel @Inject constructor(
                         lastScreenDatastore.setLastScreenProfile(Screens.ROLE_SECTION.route)
                         userRepository.clearData()
                             .onFailure { error ->
-                                Log.e(
-                                    "MainActivityViewModel",
-                                    "Falha ao limpar os dados do vendedor desconectado",
-                                    error
-                                )
+                                _mainActivityUiState.update {
+                                    it.copy(errorMessage = error.message)
+                                }
                             }
+
                         userRepository.acknowledgeSellerDisconnection()
+
                         _mainActivityUiState.update {
                             it.copy(
                                 sellerConnection = SellerConnectionState.NotConnected,
-                                navigateToRoleSection =
-                                    response == SellerConnectionState.DisconnectedBySeller,
-                                showSellerDisconnectedDialog =
-                                    response == SellerConnectionState.Disconnected
+                                navigateToRoleSection = response == SellerConnectionState.DisconnectedBySeller,
+                                showSellerDisconnectedDialog = response == SellerConnectionState.Disconnected
                             )
                         }
                     } else {
@@ -113,7 +110,6 @@ class MainActivityViewModel @Inject constructor(
                                 // Salva a tela que deverá abrir na próxima inicialização.
                                 lastScreenDatastore.setLastScreenProfile(Screens.ROLE_SECTION.route)
 
-                                Log.d("MainActivityViewModel", "RoleSection: ${response.uid}")
                                 // Remove o papel OWNER do Room.
                                 userRepository.removeOwnerRole(response.uid)
 
@@ -159,6 +155,7 @@ class MainActivityViewModel @Inject constructor(
 
 
 data class MainActivityUiState(
+    val errorMessage: String? = null,
     val showPremiumEndedDialog: Boolean = false,
     val navigateToOwner: Boolean = false,
     val navigateToRoleSection: Boolean = false,

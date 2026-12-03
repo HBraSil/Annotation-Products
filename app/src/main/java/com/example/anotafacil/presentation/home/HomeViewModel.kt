@@ -53,7 +53,7 @@ class HomeViewModel @Inject constructor(
                     result
                         .onSuccess { user ->
                             _uiState.update {
-                                it.copy(ownerUser = user)
+                                it.copy(ownerUser = user ?: User())
                             }
                         }
                         .onFailure { throwable ->

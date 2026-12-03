@@ -39,11 +39,10 @@ class AccountProfileViewModel @Inject constructor(
         viewModelScope.launch {
             userRepository.observeCurrentUser().collect {
                 it.onSuccess { user ->
-                    Log.d("AccountProfileViewModel", "Dados do usuário: $user")
                     _uiState.update { state ->
                         state.copy(
-                            name = FieldState(field = user.name),
-                            email = FieldState(field = user.email),
+                            name = FieldState(field = user?.name ?: "sem nome"),
+                            email = FieldState(field = user?.email ?: "sem email"),
                             user = user
                         )
                     }
