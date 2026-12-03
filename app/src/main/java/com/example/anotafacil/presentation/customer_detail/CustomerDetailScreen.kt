@@ -23,6 +23,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.filled.ArrowBackIosNew
@@ -131,23 +132,26 @@ fun CustomerDetailContent(
                                 contentDescription = "Opções do cliente",
                             )
                         }
+
                         DropdownMenu(
                             expanded = menuExpanded,
                             onDismissRequest = { menuExpanded = false },
-                            containerColor = MaterialTheme.colorScheme.onPrimary
+                            modifier = Modifier
+                                .background(MaterialTheme.colorScheme.onPrimary),
+                            shape = RoundedCornerShape(20.dp)
                         ) {
                             DropdownMenuItem(
                                 text = { Text("Histórico") },
-                                leadingIcon = {
-                                    Icon(Icons.Default.History, contentDescription = null)
-                                },
                                 onClick = {
                                     menuExpanded = false
                                     onHistoryClick(uiState.customer.id)
-                                }
+                                },
+                                leadingIcon = {
+                                    Icon(Icons.Default.History, contentDescription = null)
+                                },
                             )
                             HorizontalDivider(
-                                color = MaterialTheme.colorScheme.secondary,
+                                color = MaterialTheme.colorScheme.secondary.copy(0.2f),
                                 thickness = 1.dp
                             )
                             DropdownMenuItem(
