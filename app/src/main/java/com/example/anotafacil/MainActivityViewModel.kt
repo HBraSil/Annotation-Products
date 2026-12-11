@@ -6,8 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.anotafacil.data.billing.BillingManager
 import com.example.anotafacil.data.datastore.LastScreenDatastore
 import com.example.anotafacil.domain.datastore.UserDataStore
-import com.example.anotafacil.domain.Response.BillingManagerResponse
-import com.example.anotafacil.domain.Response.SellerConnectionState
+import com.example.anotafacil.domain.response.BillingManagerResponse
+import com.example.anotafacil.domain.response.SellerConnectionState
 import com.example.anotafacil.domain.repository.UserRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -77,13 +77,21 @@ class MainActivityViewModel @Inject constructor(
                 }
         }
     }
-    
+
+
 
     private fun observeSubscriptionState() {
         viewModelScope.launch {
             billingManager
                 .observeCurrentSubscriptionState()
                 .collect { response ->
+
+
+                    Log.d(
+                        "PremiumDebug",
+                        "BillingManagerResponse: $response"
+                    )
+
 
                     when (response) {
                         is BillingManagerResponse.Disconnected -> {
@@ -92,7 +100,12 @@ class MainActivityViewModel @Inject constructor(
                         }
 
                         is BillingManagerResponse.HasPremium -> {
+                            userDataStore.clearPurchaseVerificationPending(response.uid)
                             val previouslyHadPremium = userDataStore.wasPremiumActive(response.uid)
+                            Log.d(
+                                "PremiumDebug",
+                                "HasPremium recebido | previouslyHadPremium=$previouslyHadPremium"
+                            )
                             if (!previouslyHadPremium) {
                                 _mainActivityUiState.update {
                                     it.copy(navigateToOwner = true)
@@ -130,6 +143,9 @@ class MainActivityViewModel @Inject constructor(
                 }
         }
     }
+
+
+
 
     fun dismissPremiumEndedDialog() {
         _mainActivityUiState.update { it.copy(showPremiumEndedDialog = false) }

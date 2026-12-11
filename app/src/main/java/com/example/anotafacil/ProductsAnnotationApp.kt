@@ -169,19 +169,17 @@ fun ProductsAnnotationApp(
 
 
     LaunchedEffect(uiState.navigateToOwner, backStackRoute) {
-        Log.d("ProductsAnnotationApp", "LaunchedEffect: ${uiState.navigateToOwner}, $backStackRoute")
+
         if (!uiState.navigateToOwner || backStackRoute == null) {
             return@LaunchedEffect
         }
 
-        val alreadyInOwnerFlow = backStackRoute in setOf(
-            Screens.OWNER_HOME.route,
-            Screens.OWNER_CUSTOMERS.route
-        )
+        if (backStackRoute != Screens.OWNER_HOME.route) {
 
-        if (!alreadyInOwnerFlow) {
             navController.navigate(Screens.OWNER_HOME.route) {
-                popUpTo(navController.graph.findStartDestination().id) {
+                popUpTo(
+                    navController.graph.findStartDestination().id
+                ) {
                     inclusive = true
                 }
                 launchSingleTop = true

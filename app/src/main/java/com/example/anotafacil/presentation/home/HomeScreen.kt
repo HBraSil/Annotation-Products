@@ -84,7 +84,6 @@ fun OwnerHomeScreen(
     val homeUiState by homeViewModel.uiState.collectAsState()
 
     LaunchedEffect(Unit) {
-        Log.d("OwnerHomeScreen", "LaunchedEffect caiu aqui")
         homeViewModel.loadOwnerInfo()
     }
 
@@ -115,7 +114,6 @@ fun SellerHomeScreen(
     val homeUiState by homeViewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
-        Log.d("SellerHomeScreen", "LaunchedEffect caiu aqui")
         homeViewModel.loadSellerAndOwnerInfo()
     }
 

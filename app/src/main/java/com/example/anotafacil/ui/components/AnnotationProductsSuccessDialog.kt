@@ -95,7 +95,6 @@ fun AnnotationProductsStatusDialog(
                         horizontalArrangement = Arrangement.End
                     ) {
                         EasyNoteButtonWithoutRippleEffect(
-                            modifier = Modifier.width(100.dp),
                             text = confirmButtonText,
                             contentColor = confirmButtonTextColor,
                             containerButtonColor = confirmButtonContainerColor,

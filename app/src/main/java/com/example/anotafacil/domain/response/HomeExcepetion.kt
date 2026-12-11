@@ -1,4 +1,4 @@
-package com.example.anotafacil.domain.Response
+package com.example.anotafacil.domain.response
 
 import com.example.anotafacil.domain.model.SellerHomeUsers
 

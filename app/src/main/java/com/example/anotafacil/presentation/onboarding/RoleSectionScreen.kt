@@ -80,23 +80,25 @@ fun RoleSectionScreen(
     Surface (
         modifier = Modifier.fillMaxSize(),
     ) {
-        if (uiState.isLoading) {
-            LoadingMainScreen()
-        } else {
-            ContentRoleSectionScreen(
-                onChoiceClick = onChoiceClick,
-                onSignOutConfirm = {
-                    onSignOutClick()
-                    roleSectionViewModel.signOut()
-                }
-            )
+        when {
+            uiState.isLoading -> LoadingMainScreen()
+            uiState.isRecoveringPurchase != null -> LoadingMainScreen(uiState.isRecoveringPurchase)
+            else -> {
+                ContentRoleSectionScreen(
+                    onChoiceClick = onChoiceClick,
+                    onSignOutConfirm = {
+                        onSignOutClick()
+                        roleSectionViewModel.signOut()
+                    }
+                )
+            }
         }
     }
 }
 
 
 @Composable
-fun LoadingMainScreen() {
+fun LoadingMainScreen(text: String? = null) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -107,6 +109,17 @@ fun LoadingMainScreen() {
         CircularProgressIndicator(
             color = MaterialTheme.colorScheme.primaryContainer
         )
+
+        text?.let {
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(10.dp),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(it)
+            }
+        }
     }
 }
 
@@ -349,5 +362,8 @@ fun ProfileOptionCard(
 @Preview(showBackground = true)
 @Composable
 fun RoleSectionScreenPreview() {
-
+    LoadingMainScreen(
+        "Detectamos uma compra Premium pendente.\n" +
+                "Aguarde enquanto validamos sua assinatura."
+    )
 }

@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 
 @HiltViewModel
 class SubscriptionViewModel @Inject constructor(
@@ -110,6 +111,9 @@ class SubscriptionViewModel @Inject constructor(
         val offerToken = subscriptionOfferToken ?: return
 
         viewModelScope.launch {
+            _subscriptionState.update {
+                it.copy(status = SubscriptionStatus.LOADING)
+            }
 
             when (billingManager.hasSubscriptionFromAnotherAccount()) {
                 true -> {
@@ -119,11 +123,36 @@ class SubscriptionViewModel @Inject constructor(
                 }
 
                 false -> {
-                    val result = billingManager.launchSubscriptionPurchase(
-                        activity = activity,
-                        productDetails = productDetails,
-                        offerToken = offerToken
-                    )
+                    val result = try {
+                        billingManager.launchSubscriptionPurchase(
+                            activity = activity,
+                            productDetails = productDetails,
+                            offerToken = offerToken
+                        )
+
+                    } catch (e: CancellationException) {
+                        throw e
+
+                    } catch (e: Exception) {
+                        Log.e(
+                            "Subscription",
+                            "Falha ao preparar ou iniciar a compra.",
+                            e
+                        )
+
+                        _subscriptionState.update {
+                            it.copy(
+                                errorMessage = "Não foi possível preparar a compra. Verifique sua conexão e tente novamente."
+                            )
+                        }
+
+                        return@launch
+                    } finally {
+                        _subscriptionState.update {
+                            it.copy(status = SubscriptionStatus.READY)
+                        }
+                    }
+
 
                     if (
                         result == null ||
@@ -155,10 +184,6 @@ class SubscriptionViewModel @Inject constructor(
     }
 
 
-    fun restoreSubscriptionPurchases() {
-        billingManager.restoreSubscriptionPurchases()
-    }
-
     private suspend fun finalizeSubscription() {
         _subscriptionState.value = SubscriptionState(isLoading = true)
 
@@ -186,5 +211,5 @@ data class SubscriptionState(
 )
 
 enum class SubscriptionStatus {
-    LOADING, READY, PROCESSING, PREMIUM, ERROR
+    LOADING, READY, ERROR
 }

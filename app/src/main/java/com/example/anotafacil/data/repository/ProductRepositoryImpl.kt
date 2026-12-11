@@ -16,7 +16,7 @@ class ProductRepositoryImpl @Inject constructor(
     private suspend fun currentOwnerId(): String? {
         val currentUser = userRepository.getCurrentUser().getOrNull() ?: return null
 
-        return currentUser.currentOwnerUid ?: throw IllegalStateException("Owner not found")
+        return currentUser.currentOwnerUid
     }
 
     override suspend fun getAllProducts(): List<Product> {

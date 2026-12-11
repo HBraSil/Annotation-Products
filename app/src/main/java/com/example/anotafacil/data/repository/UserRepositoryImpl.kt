@@ -7,8 +7,8 @@ import com.example.anotafacil.data.entity.toDomain
 import com.example.anotafacil.data.firestore.FirestoreSchema
 import com.example.anotafacil.data.firestore.model.FirestoreUser
 import com.example.anotafacil.data.network.AppDatabase
-import com.example.anotafacil.domain.Response.HomeResponse
-import com.example.anotafacil.domain.Response.SellerConnectionState
+import com.example.anotafacil.domain.response.HomeResponse
+import com.example.anotafacil.domain.response.SellerConnectionState
 import com.example.anotafacil.domain.datastore.UserDataStore
 import com.example.anotafacil.domain.model.SellerHomeUsers
 import com.example.anotafacil.domain.model.User
@@ -301,15 +301,86 @@ class UserRepositoryImpl @Inject constructor(
     }
 
 
+    private suspend fun fetchUserFromFirestore(uid: String, existingUser: User?): User? {
+        return try {
+            val userSnapshot = firestore
+                .collection(FirestoreSchema.Collections.USERS)
+                .document(uid)
+                .get()
+                .await()
+
+            val remoteUser = if (userSnapshot.exists()) {
+                userSnapshot.toObject(FirestoreUser::class.java)
+            } else null
+
+            val entitlementSnapshot = firestore
+                .collection(FirestoreSchema.Collections.SUBSCRIPTION_ENTITLEMENTS)
+                .document(uid)
+                .get()
+                .await()
+
+            val hasOwnerAccess = entitlementSnapshot.getBoolean(
+                FirestoreSchema.SubscriptionFields.HAS_OWNER_ACCESS
+            ) == true
+
+            val ownerSnapshot = if (!hasOwnerAccess && remoteUser?.ownerId.isNullOrBlank()) {
+                firestore
+                    .collection(FirestoreSchema.Collections.OWNERS)
+                    .document(uid)
+                    .get()
+                    .await()
+            } else null
+
+            val isOwnerInOwnersCollection = ownerSnapshot?.exists() == true
+
+            val role: UserRole? = when {
+                hasOwnerAccess || isOwnerInOwnersCollection -> UserRole.OWNER
+                !remoteUser?.ownerId.isNullOrBlank() -> UserRole.SELLER
+                existingUser?.role != null -> existingUser.role
+                else -> null
+            }
+
+            val name = remoteUser?.name ?: existingUser?.name.orEmpty()
+            val email = remoteUser?.email ?: existingUser?.email.orEmpty()
+            val ownerId = remoteUser?.ownerId ?: existingUser?.ownerId
+
+            User(
+                uid = uid,
+                name = name,
+                email = email,
+                ownerId = ownerId,
+                role = role
+            )
+        } catch (e: Exception) {
+            Log.e("UserRepository", "Error fetching user from Firestore", e)
+            null
+        }
+    }
+
+
     override suspend fun getCurrentUser(uid: String?): Result<User> {
         return try {
             val firebaseUserUid = auth.currentUser?.uid
                 ?: return Result.failure(Exception("Usuário não está logado"))
 
-            val user = userDao.getUserDao(uid ?: firebaseUserUid)
-                ?: return Result.failure(Exception("Usuário não encontrado no banco local"))
+            val targetUid = uid ?: firebaseUserUid
+            val localUser = userDao.getUserDao(targetUid)?.toDomain()
 
-            Result.success(user.toDomain())
+            if (localUser != null && localUser.currentOwnerUid != null) {
+                return Result.success(localUser)
+            }
+
+            val fetchedUser = fetchUserFromFirestore(targetUid, localUser)
+            if (fetchedUser != null) {
+                saveUserLocally(fetchedUser)
+                return Result.success(fetchedUser)
+            }
+
+            if (localUser != null) {
+                return Result.success(localUser)
+            }
+
+            Result.failure(Exception("Usuário não encontrado no banco local ou no Firestore"))
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -608,5 +679,9 @@ class UserRepositoryImpl @Inject constructor(
             Log.e("UserRepository", "Erro ao sair da conta", e)
             Result.failure(e)
         }
+    }
+
+    override fun getCurrentUserUid(): String? {
+        return auth.currentUser?.uid
     }
 }

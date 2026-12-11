@@ -35,4 +35,10 @@ interface UserDataStore {
     suspend fun clearSellerDisconnectionInitiatedBySeller(uid: String)
 
     fun observeSellerDisconnectionBySellerPending(uid: String): Flow<Boolean>
+
+    suspend fun isPurchaseVerificationPending(uid: String): Boolean
+
+    suspend fun markPurchaseVerificationPending(uid: String)
+
+    suspend fun clearPurchaseVerificationPending(uid: String)
 }

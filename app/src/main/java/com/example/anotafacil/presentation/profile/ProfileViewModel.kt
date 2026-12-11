@@ -3,7 +3,6 @@ package com.example.anotafacil.presentation.profile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.anotafacil.data.util.NetworkChecker
-import com.example.anotafacil.domain.Response.HomeResponse
 import com.example.anotafacil.domain.model.User
 import com.example.anotafacil.domain.repository.UserRepository
 import com.example.anotafacil.domain.usecase.UploadDataUseCase
@@ -95,6 +94,7 @@ class ProfileViewModel @Inject constructor(
     fun signOut() {
         viewModelScope.launch {
             userRepository.signOut()
+
         }
     }
 }

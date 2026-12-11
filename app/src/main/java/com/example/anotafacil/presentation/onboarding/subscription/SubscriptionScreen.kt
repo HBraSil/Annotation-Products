@@ -1,6 +1,7 @@
 package com.example.anotafacil.presentation.onboarding.subscription
 
 import android.app.Activity
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,17 +65,6 @@ fun SubscriptionScreen(
     val uiState by subscriptionViewModel.subscriptionState.collectAsState()
     val activity = LocalContext.current as Activity
 
-    LifecycleResumeEffect(Unit) {
-        subscriptionViewModel.restoreSubscriptionPurchases()
-
-        onPauseOrDispose {
-            // O processamento pertence ao BillingManager.
-        }
-    }
-
-    LaunchedEffect(uiState.success) {
-        if (uiState.success) goToHome()
-    }
 
     SubscriptionContent(
         uiState = uiState,
@@ -96,12 +86,12 @@ fun SubscriptionContent(
     onDismissSubscriptionAlreadyOwnedDialog: () -> Unit = {}
 ) {
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = MaterialTheme.colorScheme.onPrimary,
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        text = "Seja Premium",
+                        text = "Anota Fácil Proprietário",
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -112,7 +102,7 @@ fun SubscriptionContent(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
+                    containerColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
         }
@@ -179,17 +169,6 @@ fun SubscriptionContent(
 @Composable
 private fun PremiumHeader(modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.height(20.dp))
-
-            Text(
-                text = "ANOTA FÁCIL PREMIUM",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSecondary,
-                textAlign = TextAlign.Center
-            )
-        Spacer(Modifier.height(16.dp))
-        Spacer(Modifier.height(12.dp))
         Text(
             text = "Tenha mais recursos para organizar seus clientes, sua equipe e suas vendas.",
             style = MaterialTheme.typography.bodyLarge,
@@ -237,7 +216,7 @@ private fun PremiumBenefitCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+        color = MaterialTheme.colorScheme.background
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -273,69 +252,51 @@ private fun SubscriptionPurchaseSection(
     onRetryClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isProcessing = uiState.status == SubscriptionStatus.PROCESSING
     val isLoading = uiState.status == SubscriptionStatus.LOADING
-    val isPremium = uiState.status == SubscriptionStatus.PREMIUM
-    //val canSubscribe = uiState.status == SubscriptionStatus.READY && !uiState.formattedMonthlyPrice.isNullOrBlank()
 
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        when {
-            isPremium -> Text(
-                "Seu Premium está ativo",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold
-            )
-
-            isLoading -> Text(
-                "Carregando plano…",
-                style = MaterialTheme.typography.bodyLarge
-            )
-
-            uiState.status == SubscriptionStatus.READY -> {
-                uiState.productName
-                    ?.takeIf(String::isNotBlank)
-                    ?.let { name ->
-                        Text(
-                            name,
-                            style = MaterialTheme.typography.titleMedium,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                uiState.productDescription
-                    ?.takeIf(String::isNotBlank)
-                    ?.let { description ->
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            description,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                Spacer(Modifier.height(12.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        uiState.formattedMonthlyPrice.orEmpty(),
-                        style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        "/mês",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Spacer(Modifier.height(4.dp))
+        uiState.productName
+            ?.takeIf(String::isNotBlank)
+            ?.let { name ->
                 Text(
-                    "Cancele a qualquer momento",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    name,
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center
                 )
             }
+        uiState.productDescription
+            ?.takeIf(String::isNotBlank)
+            ?.let { description ->
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+            }
+        Spacer(Modifier.height(12.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                uiState.formattedMonthlyPrice.orEmpty(),
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                "/mês",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            "Cancele a qualquer momento",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
         uiState.errorMessage?.let { message ->
             Spacer(Modifier.height(12.dp))
@@ -359,8 +320,7 @@ private fun SubscriptionPurchaseSection(
             shape = CircleShape,
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp)
         ) {
-            // O conteúdo de Button já é um RowScope: texto e seta ficam lado a lado.
-            if (isLoading || isProcessing) {
+            if (isLoading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(20.dp),
                     color = LocalContentColor.current,
@@ -371,8 +331,6 @@ private fun SubscriptionPurchaseSection(
             Text(
                 text = when {
                     isLoading -> "Carregando…"
-                    isProcessing -> "Processando…"
-                    isPremium -> "Premium ativo"
                     else -> "Assinar agora"
                 },
                 modifier = Modifier.weight(1f, fill = false),
@@ -381,10 +339,6 @@ private fun SubscriptionPurchaseSection(
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.titleMedium
             )
-            //if (canSubscribe) {
-            //    Spacer(Modifier.width(16.dp))
-            //    Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, Modifier.size(22.dp))
-            //}
         }
     }
 }

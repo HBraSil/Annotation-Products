@@ -1,4 +1,4 @@
-package com.example.anotafacil.domain.Response
+package com.example.anotafacil.domain.response
 
 
 sealed interface BillingManagerResponse {

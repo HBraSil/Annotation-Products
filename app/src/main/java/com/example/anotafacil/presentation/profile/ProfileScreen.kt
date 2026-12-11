@@ -227,7 +227,10 @@ fun ProfileContent(
             subtitle = null,
             icon = Icons.Default.QuestionMark,
             onDismissRequest = { signOutConfirm = false },
-            onConfirmClick = onSignOutClick
+            onConfirmClick = { 
+                onSignOutClick()
+                signOutConfirm = false
+            }
         )
     }
 }

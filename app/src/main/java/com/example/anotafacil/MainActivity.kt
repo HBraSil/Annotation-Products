@@ -1,6 +1,9 @@
 package com.example.anotafacil
 
 import android.graphics.Color
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -13,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.anotafacil.data.billing.BillingManager
 import com.example.anotafacil.data.util.AppForegroundManager
 import com.example.anotafacil.ui.theme.AnotacoesDeProdutosTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -25,8 +29,8 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var appForegroundManager: AppForegroundManager
 
-    val mainActivityViewModel: MainActivityViewModel by viewModels()
 
+    val mainActivityViewModel: MainActivityViewModel by viewModels()
 
 
     override fun onCreate(savedInstanceState: Bundle?) {

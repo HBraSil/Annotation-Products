@@ -45,6 +45,9 @@ class UserDataStoreImpl @Inject constructor(
 
         fun lastLinkedOwnerUid(uid: String) =
             stringPreferencesKey("last_linked_owner_uid_$uid")
+
+        fun purchaseVerificationPending(uid: String) =
+            booleanPreferencesKey("purchase_verification_pending_$uid")
     }
 
     override suspend fun updateSellerLinkState(
@@ -159,6 +162,21 @@ class UserDataStoreImpl @Inject constructor(
     override suspend fun clearPendingEmailChange() {
         context.userDatastore.edit { preferences ->
             preferences.remove(PENDING_EMAIL_CHANGE)
+        }
+    }
+
+    override suspend fun isPurchaseVerificationPending(uid: String): Boolean =
+        context.userDatastore.data.first()[purchaseVerificationPending(uid)] == true
+
+    override suspend fun markPurchaseVerificationPending(uid: String) {
+        context.userDatastore.edit { preferences ->
+            preferences[purchaseVerificationPending(uid)] = true
+        }
+    }
+
+    override suspend fun clearPurchaseVerificationPending(uid: String) {
+        context.userDatastore.edit { preferences ->
+            preferences.remove(purchaseVerificationPending(uid))
         }
     }
 }

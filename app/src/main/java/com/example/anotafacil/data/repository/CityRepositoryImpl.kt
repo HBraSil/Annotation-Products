@@ -22,7 +22,6 @@ class CityRepositoryImpl @Inject constructor(
 
     private suspend fun currentOwnerId(): String? {
         val currentUser = userRepository.getCurrentUser().getOrNull() ?: return null
-        Log.d("CityRepositoryImpl", "currentOwnerId: $currentUser")
         return currentUser.currentOwnerUid ?: throw IllegalStateException("Owner not found")
     }
 

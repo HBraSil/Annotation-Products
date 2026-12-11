@@ -3,7 +3,7 @@ package com.example.anotafacil.presentation.home
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.anotafacil.domain.Response.HomeResponse
+import com.example.anotafacil.domain.response.HomeResponse
 import com.example.anotafacil.domain.model.City
 import com.example.anotafacil.domain.model.User
 import com.example.anotafacil.domain.repository.CityRepository

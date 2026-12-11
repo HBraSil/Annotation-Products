@@ -572,7 +572,7 @@ private fun SellerSalesCard(
     }
 
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         shape = RoundedCornerShape(16.dp),
         color = colors.background,
         border = BorderStroke(
@@ -673,10 +673,10 @@ private fun SellerSalesCard(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 10.dp)
                                 .background(
                                     colors.onPrimary
                                 )
+                                .padding(horizontal = 10.dp)
                                 .clickable(
                                     interactionSource = null,
                                     indication = null,
