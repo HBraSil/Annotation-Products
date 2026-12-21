@@ -48,46 +48,81 @@ class UserDataStoreImpl @Inject constructor(
 
         fun purchaseVerificationPending(uid: String) =
             booleanPreferencesKey("purchase_verification_pending_$uid")
+
+        private fun sellerDisconnectionReason(uid: String) =
+            stringPreferencesKey("seller_disconnection_reason_$uid")
     }
 
+
+
+    /**
+     * Observa os dados do usuário e do DataStore para identificar
+     * e atualizar o estado da conexão do vendedor com o proprietário.
+     */
     override suspend fun updateSellerLinkState(
         uid: String,
-        ownerId: String?
+        ownerId: String?,
+        disconnectionReason: String?
     ) {
         context.userDatastore.edit { preferences ->
             val linkedKey = wasSellerLinked(uid)
             val pendingKey = sellerDisconnectionPending(uid)
             val bySellerPendingKey = sellerDisconnectionBySellerPending(uid)
             val initiatedBySellerKey = sellerDisconnectionInitiatedBySeller(uid)
+            val reasonKey = sellerDisconnectionReason(uid)
 
             val previousLinked = preferences[linkedKey] ?: false
             val isLinked = !ownerId.isNullOrBlank()
+            val hasDisconnectionReason = !disconnectionReason.isNullOrBlank()
 
-            if (previousLinked && !isLinked) {
+            if (hasDisconnectionReason) {
+                preferences[reasonKey] = disconnectionReason
+                preferences[pendingKey] = true
+                preferences[bySellerPendingKey] = false
+                preferences[initiatedBySellerKey] = false
+            } else if (previousLinked && !isLinked) {
                 if (preferences[initiatedBySellerKey] == true) {
                     preferences[bySellerPendingKey] = true
                     preferences[pendingKey] = false
                 } else {
-                    preferences[pendingKey] = true
                     preferences[bySellerPendingKey] = false
+                    preferences[pendingKey] = true
                 }
+
                 preferences[initiatedBySellerKey] = false
             }
 
             if (isLinked) {
                 preferences[lastLinkedOwnerUid(uid)] = ownerId
-                preferences[pendingKey] = false
-                preferences[bySellerPendingKey] = false
-                preferences[initiatedBySellerKey] = false
+
+                if (!hasDisconnectionReason) {
+                    preferences[pendingKey] = false
+                    preferences[bySellerPendingKey] = false
+                    preferences[initiatedBySellerKey] = false
+                    preferences.remove(reasonKey)
+                }
             }
 
             preferences[linkedKey] = isLinked
         }
     }
 
+
+    override fun observeSellerDisconnectionReason(
+        uid: String
+    ): Flow<String?> {
+        return context.userDatastore.data
+            .map { preferences ->
+                preferences[sellerDisconnectionReason(uid)]
+            }
+            .distinctUntilChanged()
+    }
+
+
     override suspend fun getLastLinkedOwnerUid(uid: String): String? {
         return context.userDatastore.data.first()[lastLinkedOwnerUid(uid)]
     }
+
 
     override suspend fun clearSellerLinkState(uid: String) {
         context.userDatastore.edit { preferences ->
@@ -102,8 +137,10 @@ class UserDataStoreImpl @Inject constructor(
             preferences[bySellerPendingKey] = false
             preferences[initiatedBySellerKey] = false
             preferences[ownerKey] = ""
+            preferences.remove(sellerDisconnectionReason(uid))
         }
     }
+
 
     override fun observeSellerDisconnectionPending(
         uid: String
@@ -115,11 +152,13 @@ class UserDataStoreImpl @Inject constructor(
             .distinctUntilChanged()
     }
 
+
     override suspend fun clearSellerDisconnectionPending(uid: String) {
         context.userDatastore.edit { preferences ->
             preferences[sellerDisconnectionPending(uid)] = false
         }
     }
+
 
     override suspend fun markSellerDisconnectionInitiatedBySeller(uid: String) {
         context.userDatastore.edit { preferences ->
@@ -127,11 +166,13 @@ class UserDataStoreImpl @Inject constructor(
         }
     }
 
+
     override suspend fun clearSellerDisconnectionInitiatedBySeller(uid: String) {
         context.userDatastore.edit { preferences ->
             preferences[sellerDisconnectionInitiatedBySeller(uid)] = false
         }
     }
+
 
     override fun observeSellerDisconnectionBySellerPending(uid: String): Flow<Boolean> {
         return context.userDatastore.data

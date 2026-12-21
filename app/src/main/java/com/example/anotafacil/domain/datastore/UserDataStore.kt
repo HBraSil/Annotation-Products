@@ -17,8 +17,13 @@ interface UserDataStore {
 
     suspend fun updateSellerLinkState(
         uid: String,
-        ownerId: String?
+        ownerId: String?,
+        disconnectionReason: String?
     )
+
+
+    fun observeSellerDisconnectionReason(uid: String): Flow<String?>
+
 
     suspend fun getLastLinkedOwnerUid(uid: String): String?
 

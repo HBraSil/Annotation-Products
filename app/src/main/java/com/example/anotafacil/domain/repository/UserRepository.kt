@@ -25,6 +25,8 @@ interface UserRepository {
 
     suspend fun verifyingAndDeletingOwnerFromSeller(): Result<Boolean>
 
+    suspend fun unlinkSellerAfterSubscriptionExpiration(): Result<Boolean>
+
     suspend fun clearData(): Result<Boolean>
 
     suspend fun saveChanges(userWithNewName: User? = null, userWithNewEmail: User? = null): Result<String?>
@@ -36,6 +38,8 @@ interface UserRepository {
     suspend fun signOut(): Result<Boolean>
 
     suspend fun resolveInitialDestination(): Result<WhichScreenToGo>
+
+    suspend fun clearRemoteSellerDisconnectionReason(): Result<Boolean>
 
     suspend fun acknowledgeSellerDisconnection()
 }

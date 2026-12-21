@@ -179,19 +179,26 @@ class OwnerCodeRepositoryImpl @Inject constructor(
     }
 
 
-    override suspend fun disconnectOwnerFromSeller(sellerUid: String): Result<Boolean> {
+    override suspend fun disconnectOwnerFromSeller(
+        sellerUid: String
+    ): Result<Boolean> {
         return try {
             firestore
                 .collection(FirestoreSchema.Collections.USERS)
                 .document(sellerUid)
-                .update(FirestoreSchema.UsersFields.OWNER_ID, null)
+                .update(
+                    mapOf(
+                        FirestoreSchema.UsersFields.OWNER_ID to null,
+                        FirestoreSchema.UsersFields.DISCONNECTION_REASON to "OWNER_REMOVED_SELLER"
+                    )
+                )
                 .await()
 
-
             Result.success(true)
+
         } catch (e: CancellationException) {
             throw e
-        }  catch (e: Exception) {
+        } catch (e: Exception) {
             Result.failure(e)
         }
     }

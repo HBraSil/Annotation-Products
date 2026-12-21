@@ -30,9 +30,12 @@ sealed interface SellerConnectionState {
 
     data object Connected : SellerConnectionState
 
-    data object Disconnected : SellerConnectionState
+    data class Disconnected(
+        val disconnectionReason: String?
+    ) : SellerConnectionState
+
     data object DisconnectedBySeller : SellerConnectionState
-    data object NotApplicable : SellerConnectionState
+    data object DoNothing : SellerConnectionState
 
     data class Error(
         val message: String?

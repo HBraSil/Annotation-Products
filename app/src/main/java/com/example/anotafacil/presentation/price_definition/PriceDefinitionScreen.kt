@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.filled.ArrowBackIosNew
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -80,7 +81,7 @@ fun PriceDefinitionScreen(
         onBackClick = {
             if (uiState.hasChanges) showLeaveDialog = true
             else onBackClick()
-        },
+        }
     )
 }
 
@@ -312,133 +313,6 @@ fun InventoryPriceCard(
 }
 
 
-/*@Composable
-fun ConfirmPriceChangesDialog(
-    changedItems: List<Product>,
-    onDismissRequest: () -> Unit,
-    onConfirmClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val textPrimary = Color(0xFF1A1C1E)
-    val textSecondary = Color(0xFF74777F)
-    val priceGreen = Color(0xFF2E7D32) // Verde moderno para indicar novos preços de forma positiva
-
-    Dialog(onDismissRequest = onDismissRequest) {
-        Surface(
-            modifier = modifier
-                .fillMaxWidth()
-                .wrapContentHeight(),
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.onPrimary,
-            tonalElevation = 6.dp
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp)
-            ) {
-                // Título do Dialog
-                Text(
-                    text = "Confirmar Alterações",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = textPrimary
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Texto de apoio
-                Text(
-                    text = "Os seguintes itens terão seus preços atualizados:",
-                    fontSize = 15.sp,
-                    color = textSecondary,
-                    lineHeight = 22.sp
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Lista interna para os itens alterados (limita o tamanho para não quebrar em telas pequenas)
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(weight = 1f, fill = false)
-                        .padding(vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    items(changedItems, key = { it.id }) { item ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = item.name,
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = textPrimary
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "Anterior: R$ ${item.oldPrice}",
-                                    fontSize = 14.sp,
-                                    color = textSecondary,
-                                    textDecoration = TextDecoration.LineThrough // Riscado igual na imagem
-                                )
-                            }
-
-                            Text(
-                                text = "Novo: R$ ${item.newPrice}",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = priceGreen // Utilizando variação verde da paleta moderna
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // Botões de Ação na base do Dialog
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    TextButton(
-                        onClick = onDismissRequest,
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
-                    ) {
-                        Text(
-                            text = "Cancelar",
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 15.sp
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Button(
-                        onClick = onConfirmClick,
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                        shape = RoundedCornerShape(20.dp),
-                        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
-                    ) {
-                        Text(
-                            text = "Confirmar",
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp
-                        )
-                    }
-                }
-            }
-        }
-    }
-}*/
-
-
 @Composable
 fun AddProductCard(
     uiState: PriceDefinitionUiState,
@@ -556,7 +430,7 @@ fun AddProductCard(
                 )
             ) {
                 Icon(
-                    imageVector = Icons.Default.Add,
+                    imageVector = Icons.Default.Check,
                     contentDescription = null
                 )
                 Spacer(modifier = Modifier.padding(horizontal = 4.dp))
@@ -570,25 +444,6 @@ fun AddProductCard(
     }
 }
 
-
-/*// 3. Exemplo de Preview Dinâmico do Dialog com dados estáticos
-@Preview(showBackground = true)
-@Composable
-fun ConfirmPriceChangesDialogPreview() {
-    val sampleChanges = listOf(
-        PriceChangeSummary("1", "Sabão", "12,50", "13,90"),
-        PriceChangeSummary("2", "Desinfetante", "8,90", "9,50")
-    )
-
-    MaterialTheme {
-        *//*TODO: IMPLEMENTAR ESSE DIALOG FUTURAMENTE*//*
-        ConfirmPriceChangesDialog(
-            changedItems = sampleChanges,
-            onDismissRequest = {},
-            onConfirmClick = {}
-        )
-    }
-}*/
 
 
 @Preview(showBackground = true, device = "spec:width=1080px,height=2340px,dpi=440")

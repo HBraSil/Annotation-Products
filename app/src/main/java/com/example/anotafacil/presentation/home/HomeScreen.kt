@@ -105,7 +105,6 @@ fun OwnerHomeScreen(
 
 @Composable
 fun SellerHomeScreen(
-    innerPadding: PaddingValues = PaddingValues(),
     homeViewModel: HomeViewModel = hiltViewModel(),
     onCityClick: (City) -> Unit,
     onSignOutSellerClick: () -> Unit,

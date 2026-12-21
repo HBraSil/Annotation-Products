@@ -61,8 +61,7 @@ fun ModalAddCityScreen(
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.onPrimary
-                    ),
-
+                    )
                 )
             },
             containerColor = MaterialTheme.colorScheme.onPrimary,
@@ -106,7 +105,7 @@ fun ModalAddCityScreen(
                     text = cityName,
                     onNameChange = { cityName = it },
                     placeholder = "Nome da cidade",
-                    capitalization = KeyboardCapitalization.Sentences
+                    capitalization = KeyboardCapitalization.Words
                 )
 
                 Spacer(modifier = Modifier.weight(0.2f))

@@ -136,10 +136,14 @@ class UserRepositoryImpl @Inject constructor(
                             Exception("Usuário local não encontrado")
                         )
 
-                    if (remoteUser.ownerId != localUser.ownerId) {
+                    if (
+                        remoteUser.ownerId != localUser.ownerId ||
+                        !remoteUser.disconnectionReason.isNullOrBlank()
+                    ) {
                         userDataStore.updateSellerLinkState(
                             uid = uid,
-                            ownerId = remoteUser.ownerId
+                            ownerId = remoteUser.ownerId,
+                            disconnectionReason = remoteUser.disconnectionReason
                         )
                     }
 
@@ -220,15 +224,16 @@ class UserRepositoryImpl @Inject constructor(
             combine(
                 userDao.observeUserDao(uid).filterNotNull(),
                 userDataStore.observeSellerDisconnectionPending(uid),
-                userDataStore.observeSellerDisconnectionBySellerPending(uid)
-            ) { user, pendingDisconnection, pendingDisconnectionBySeller ->
+                userDataStore.observeSellerDisconnectionBySellerPending(uid),
+                userDataStore.observeSellerDisconnectionReason(uid)
+            ) { user, pendingDisconnection, pendingDisconnectionBySeller, disconnectionReason ->
 
                 when {
                     user.role == UserRole.OWNER ->
-                        SellerConnectionState.NotApplicable
+                        SellerConnectionState.DoNothing
 
                     pendingDisconnection ->
-                        SellerConnectionState.Disconnected
+                        SellerConnectionState.Disconnected(disconnectionReason = disconnectionReason)
 
                     pendingDisconnectionBySeller ->
                         SellerConnectionState.DisconnectedBySeller
@@ -586,6 +591,29 @@ class UserRepositoryImpl @Inject constructor(
     }
 
 
+    override suspend fun unlinkSellerAfterSubscriptionExpiration(): Result<Boolean> {
+        val sellerUid = auth.currentUser?.uid
+            ?: return Result.failure(Exception("Usuário não está logado"))
+
+        return try {
+            firestore
+                .collection(FirestoreSchema.Collections.USERS)
+                .document(sellerUid)
+                .update(
+                    FirestoreSchema.UsersFields.OWNER_ID,
+                    null
+                )
+                .await()
+
+            Result.success(true)
+
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
 
     override suspend fun clearData(): Result<Boolean> {
         return try {
@@ -677,6 +705,30 @@ class UserRepositoryImpl @Inject constructor(
             Result.success(true)
         } catch (e: Exception) {
             Log.e("UserRepository", "Erro ao sair da conta", e)
+            Result.failure(e)
+        }
+    }
+
+
+    override suspend fun clearRemoteSellerDisconnectionReason(): Result<Boolean> {
+        val uid = auth.currentUser?.uid
+            ?: return Result.failure(Exception("Usuário não está logado"))
+
+        return try {
+            firestore
+                .collection(FirestoreSchema.Collections.USERS)
+                .document(uid)
+                .update(
+                    FirestoreSchema.UsersFields.DISCONNECTION_REASON,
+                    null
+                )
+                .await()
+
+            Result.success(true)
+
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             Result.failure(e)
         }
     }

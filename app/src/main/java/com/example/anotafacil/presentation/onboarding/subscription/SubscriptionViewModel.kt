@@ -179,7 +179,7 @@ class SubscriptionViewModel @Inject constructor(
 
     fun dismissSubscriptionAlreadyOwnedDialog() {
         _subscriptionState.update {
-            it.copy(showSubscriptionAlreadyOwnedDialog = false)
+            it.copy(showSubscriptionAlreadyOwnedDialog = false, isLoading = false)
         }
     }
 

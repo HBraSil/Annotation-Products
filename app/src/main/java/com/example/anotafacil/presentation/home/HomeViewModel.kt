@@ -200,8 +200,8 @@ class HomeViewModel @Inject constructor(
 
 
     fun verifyingIfSellerCanDisconnect() {
-
         downloadJob?.cancel()
+
         viewModelScope.launch {
             userRepository.verifyingAndDeletingOwnerFromSeller()
                 .onSuccess {
@@ -219,6 +219,7 @@ class HomeViewModel @Inject constructor(
 
     fun signOutSeller() {
         downloadJob?.cancel()
+
         viewModelScope.launch {
             userRepository.signOut()
         }

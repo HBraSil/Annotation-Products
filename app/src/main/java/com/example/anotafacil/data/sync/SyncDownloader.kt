@@ -141,9 +141,9 @@ class SyncDownloader @Inject constructor(
         cityId: Uuid
     ): Boolean {
         val snapshot = firestore
-            .collection("owners")
+            .collection(FirestoreSchema.Collections.OWNERS)
             .document(ownerId)
-            .collection("customers")
+            .collection(FirestoreSchema.OwnersCollections.CUSTOMERS)
             .whereEqualTo("cityId", cityId.toString())
             .get(Source.SERVER)
             .await()
@@ -157,7 +157,6 @@ class SyncDownloader @Inject constructor(
             val deletedAt = document.getTimestamp("deletedAt")
 
             if (deletedAt != null) {
-                Log.d("CustomerSync", "name: $deletedAt")
                 customerDao.softDeleteCustomer(
                     customerId = customerId,
                     deletedAt = deletedAt.toDate().time
@@ -167,7 +166,6 @@ class SyncDownloader @Inject constructor(
 
 
             if (localCustomer?.deletedAt != null) {
-                Log.d("CustomerSync", "name: ${localCustomer.name}")
                 continue
             }
 
@@ -176,7 +174,6 @@ class SyncDownloader @Inject constructor(
             val owes = document.getDouble("owes")
             val extraInfo = document.getString("extraInfo") ?: "Nenhuma informação extra"
 
-            Log.d("CustomerSync", "name: $name")
 
             when {
                 localCustomer == null -> {
@@ -229,9 +226,9 @@ class SyncDownloader @Inject constructor(
             for (customer in customers) {
 
                 val snapshot = firestore
-                    .collection("owners")
+                    .collection(FirestoreSchema.Collections.OWNERS)
                     .document(ownerId)
-                    .collection("purchases")
+                    .collection(FirestoreSchema.OwnersCollections.PURCHASES)
                     .whereEqualTo("customerId", customer.id.toString())
                     .get()
                     .await()
@@ -301,9 +298,9 @@ class SyncDownloader @Inject constructor(
         for (customer in customers) {
 
             val snapshot = firestore
-                .collection("owners")
+                .collection(FirestoreSchema.Collections.OWNERS)
                 .document(ownerId)
-                .collection("payments")
+                .collection(FirestoreSchema.OwnersCollections.PAYMENTS)
                 .whereEqualTo("customerId", customer.id.toString())
                 .get(Source.SERVER)
                 .await()
@@ -347,9 +344,9 @@ class SyncDownloader @Inject constructor(
     private suspend fun downloadProducts(ownerId: String): Boolean {
 
         val snapshot = firestore
-            .collection("owners")
+            .collection(FirestoreSchema.Collections.OWNERS)
             .document(ownerId)
-            .collection("products")
+            .collection(FirestoreSchema.OwnersCollections.PRODUCTS)
             .get(Source.SERVER)
             .await()
 

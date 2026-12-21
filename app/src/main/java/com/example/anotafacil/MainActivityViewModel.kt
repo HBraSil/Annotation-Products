@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.anotafacil.data.billing.BillingManager
 import com.example.anotafacil.data.datastore.LastScreenDatastore
+import com.example.anotafacil.data.sync.SyncManager
 import com.example.anotafacil.domain.datastore.UserDataStore
 import com.example.anotafacil.domain.response.BillingManagerResponse
 import com.example.anotafacil.domain.response.SellerConnectionState
@@ -24,6 +25,7 @@ class MainActivityViewModel @Inject constructor(
     private val userRepository: UserRepository,
     private val lastScreenDatastore: LastScreenDatastore,
     private val billingManager: BillingManager,
+    private val syncManager: SyncManager,
     private val userDataStore: UserDataStore,
 ): ViewModel() {
 
@@ -44,31 +46,119 @@ class MainActivityViewModel @Inject constructor(
 
 
     private fun observeSellerConnection() {
+        Log.d(
+            "SellerDisconnect2",
+            "Iniciando observação. ViewModel: ${System.identityHashCode(this)}"
+        )
+
         viewModelScope.launch {
             userRepository
                 .observeSellerConnectionWithOwner()
                 .collect { response ->
+                    Log.d(
+                        "SellerDisconnect2",
+                        "Estado recebido pelo Flow: $response"
+                    )
+
                     if (
-                        response == SellerConnectionState.Disconnected ||
+                        (response is SellerConnectionState.Disconnected &&
+                                !response.disconnectionReason.isNullOrBlank()) ||
                         response == SellerConnectionState.DisconnectedBySeller
                     ) {
-                        lastScreenDatastore.setLastScreenProfile(Screens.ROLE_SECTION.route)
-                        userRepository.clearData()
-                            .onFailure { error ->
+
+                        // 1. Se o Premium expirou, sincronizamos primeiro.
+                        if (
+                            response is SellerConnectionState.Disconnected &&
+                            response.disconnectionReason == "OWNER_SUBSCRIPTION_EXPIRED"
+                        ) {
+
+                            Log.d(
+                                "SellerDisconnect", "Iniciando upload automático, \"Motivo recebido: ${response.disconnectionReason}\"")
+
+                            val syncResult = syncManager.upload()
+
+                            Log.d(
+                                "SellerDisconnect",
+                                "Resultado do upload: sucesso=${syncResult.isSuccess}, valor=${syncResult.getOrNull()}, erro=${syncResult.exceptionOrNull()?.message}"
+                            )
+
+
+                            if (syncResult.getOrNull() != true) {
                                 _mainActivityUiState.update {
-                                    it.copy(errorMessage = error.message)
+                                    it.copy(
+                                        errorMessage = syncResult.exceptionOrNull()?.message
+                                            ?: "Não foi possível sincronizar seus dados."
+                                    )
                                 }
+                                return@collect
                             }
+
+                            // 2. Somente depois da sincronização,
+                            // removemos o vínculo no Firestore.
+                            val unlinkResult =
+                                userRepository.unlinkSellerAfterSubscriptionExpiration()
+
+                            if (unlinkResult.getOrNull() != true) {
+                                _mainActivityUiState.update {
+                                    it.copy(
+                                        errorMessage = unlinkResult.exceptionOrNull()?.message
+                                            ?: "Não foi possível concluir a desconexão."
+                                    )
+                                }
+                                return@collect
+                            }
+                        }
+
+                        // 3. Limpa os dados locais.
+                        val clearResult = userRepository.clearData()
+
+                        if (clearResult.getOrNull() != true) {
+                            _mainActivityUiState.update {
+                                it.copy(
+                                    errorMessage = clearResult.exceptionOrNull()?.message
+                                        ?: "Não foi possível limpar os dados locais."
+                                )
+                            }
+                            return@collect
+                        }
+
+                        // 4. Finaliza a desconexão.
+                        lastScreenDatastore.setLastScreenProfile(
+                            Screens.ROLE_SECTION.route
+                        )
+
+
+                        if (
+                            response is SellerConnectionState.Disconnected &&
+                            !response.disconnectionReason.isNullOrBlank()
+                        ) {
+                            val clearReasonResult =
+                                userRepository.clearRemoteSellerDisconnectionReason()
+
+                            if (clearReasonResult.isFailure) {
+                                _mainActivityUiState.update {
+                                    it.copy(
+                                        errorMessage = clearReasonResult.exceptionOrNull()?.message
+                                            ?: "Não foi possível finalizar a desconexão."
+                                    )
+                                }
+                                return@collect
+                            }
+                        }
 
                         userRepository.acknowledgeSellerDisconnection()
 
+                        // 5. Atualiza a interface.
                         _mainActivityUiState.update {
                             it.copy(
                                 sellerConnection = SellerConnectionState.NotConnected,
-                                navigateToRoleSection = response == SellerConnectionState.DisconnectedBySeller,
-                                showSellerDisconnectedDialog = response == SellerConnectionState.Disconnected
+                                navigateToRoleSection =
+                                    response == SellerConnectionState.DisconnectedBySeller,
+                                showSellerDisconnectedDialog =
+                                    response is SellerConnectionState.Disconnected
                             )
                         }
+
                     } else {
                         _mainActivityUiState.update {
                             it.copy(sellerConnection = response)

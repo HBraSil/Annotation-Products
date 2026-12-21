@@ -376,7 +376,6 @@ fun ProductsAnnotationApp(
             }
 
             SellerHomeScreen(
-                innerPadding = innerPadding,
                 onCityClick = {
                     navController.navigate("${Screens.SELLER_CUSTOMERS.route}/${it.id}")
                 },
