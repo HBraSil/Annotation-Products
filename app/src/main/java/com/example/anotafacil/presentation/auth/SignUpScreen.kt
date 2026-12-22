@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -67,6 +68,7 @@ import com.example.anotafacil.ui.components.EasyNotesTextField
 
 @Composable
 fun SignUpScreen(
+    innerPadding: PaddingValues = PaddingValues(),
     authViewModel: AuthViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {},
 ) {
@@ -74,6 +76,7 @@ fun SignUpScreen(
 
     SignUpContent(
         uiState = uiState,
+        innerPadding = innerPadding,
         onNameChange = authViewModel::updateName,
         onEmailChange = authViewModel::updateEmail,
         onPasswordChange = authViewModel::updatePassword,
@@ -88,6 +91,7 @@ fun SignUpScreen(
 @Composable
 fun SignUpContent(
     uiState: AuthUiState,
+    innerPadding: PaddingValues = PaddingValues(),
     onNameChange: (String) -> Unit = {},
     onEmailChange: (String) -> Unit = {},
     onPasswordChange: (String) -> Unit = {},
@@ -106,7 +110,7 @@ fun SignUpContent(
             Toast.makeText(context, it, Toast.LENGTH_LONG).show()
         }
     }
-
+/*
     Scaffold(
         topBar = {
             TopAppBar(
@@ -126,15 +130,25 @@ fun SignUpContent(
         },
         containerColor = MaterialTheme.colorScheme.background,
         modifier = Modifier.imePadding()
-    ) { innerPadding ->
+    ) { innerPadding ->*/
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp),
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Start
+            ) {
+                IconButton(onClick = onBackClick) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowBackIosNew,
+                        contentDescription = "Voltar"
+                    )
+                }
+            }
             Spacer(modifier = Modifier.height(12.dp))
 
             Box {
@@ -180,7 +194,7 @@ fun SignUpContent(
                     containerColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().padding(16.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(20.dp)
@@ -320,9 +334,7 @@ fun SignUpContent(
 
                     Button(
                         onClick = onSignUpSubmit,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(52.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(26.dp),
                         enabled = uiState.loginFieldsValid && !uiState.isLoading,
                         colors = ButtonDefaults.buttonColors(
@@ -363,7 +375,7 @@ fun SignUpContent(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(30.dp))
         }
 
         if (uiState.success) {
@@ -389,7 +401,7 @@ fun SignUpContent(
                 }
             )
         }
-    }
+   // }
 }
 
 

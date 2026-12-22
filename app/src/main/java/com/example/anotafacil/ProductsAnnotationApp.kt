@@ -249,6 +249,9 @@ fun ProductsAnnotationApp(
                         restoreState = true
                     }
                 },
+                onForgotPasswordClick = {
+                    navController.navigate(Screens.FORGOT_PASSWORD.route)
+                },
                 onSignUpClick = {
                     navController.navigate(Screens.SIGN_UP.route)
                 }
@@ -258,6 +261,7 @@ fun ProductsAnnotationApp(
 
         composable(route = Screens.SIGN_UP.route) {
             SignUpScreen(
+                innerPadding = innerPadding,
                 onBackClick = { navController.navigateUp() }
             )
         }
@@ -265,6 +269,7 @@ fun ProductsAnnotationApp(
 
         composable(route = Screens.FORGOT_PASSWORD.route) {
             ForgotPasswordScreen(
+                innerPadding = innerPadding,
                 onNavigateBack = { navController.navigateUp() }
             )
         }

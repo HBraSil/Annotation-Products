@@ -69,6 +69,7 @@ import com.hilquias.anotafacil.R
 
 @Composable
 fun ForgotPasswordScreen(
+    innerPadding: PaddingValues = PaddingValues(),
     onNavigateBack: () -> Unit,
     viewModel: AuthViewModel = hiltViewModel()
 ) {
@@ -76,7 +77,7 @@ fun ForgotPasswordScreen(
 
     ForgotPasswordContent(
         uiState = uiState,
-        isLoading = uiState.isLoading,
+        innerPadding = innerPadding,
         onEmailChange = viewModel::updateEmail,
         onSendLinkClick = viewModel::resetPassword,
         onNavigateBack = onNavigateBack
@@ -86,20 +87,15 @@ fun ForgotPasswordScreen(
 @Composable
 fun ForgotPasswordContent(
     uiState: AuthUiState = AuthUiState(),
-    isLoading: Boolean,
+    innerPadding: PaddingValues = PaddingValues(),
     onEmailChange: (String) -> Unit,
     onSendLinkClick: () -> Unit,
     onNavigateBack: () -> Unit,
 ) {
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().padding(innerPadding),
         topBar = {
-            IconButton(
-                onClick = onNavigateBack,
-                modifier = Modifier
-                    .statusBarsPadding()
-                    .padding(start = 16.dp, top = 8.dp)
-            ) {
+            IconButton(onClick = onNavigateBack) {
                 Icon(
                     imageVector = Icons.Default.ArrowBackIosNew,
                     contentDescription = "Voltar"
@@ -115,7 +111,7 @@ fun ForgotPasswordContent(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
         ) {
-            Spacer(modifier = Modifier.height(64.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             Text(
                 text = "Recuperar senha",
@@ -156,25 +152,20 @@ fun ForgotPasswordContent(
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
-                },
-                /*keyboardActions = KeyboardActions(
-                    onDone = {
-                        if (!isLoading) onSendLinkClick()
-                    }
-                )*/
+                }
             )
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(30.dp))
 
             Button(
                 onClick = onSendLinkClick,
-                enabled = !isLoading && uiState.email.field.isNotBlank(),
+                enabled = !uiState.isLoading && uiState.email.field.isNotBlank(),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp),
+                    .padding(horizontal = 50.dp),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                if (isLoading) {
+                if (uiState.isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
                         strokeWidth = 2.dp,
@@ -199,7 +190,6 @@ fun ForgotPasswordContent(
 fun ForgotPasswordScreenPreview() {
     ForgotPasswordContent(
         uiState = AuthUiState(),
-        isLoading = false,
         onEmailChange = {},
         onSendLinkClick = {},
         onNavigateBack = {}

@@ -67,7 +67,6 @@ fun LoginScreen(
     onSignUpClick: () -> Unit = {}
 ) {
     val uiState by authViewModel.uiState.collectAsState()
-    val uiEvent by authViewModel.uiEvent.collectAsState(initial = null)
 
 
 
