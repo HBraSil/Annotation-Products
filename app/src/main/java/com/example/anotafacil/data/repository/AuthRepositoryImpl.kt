@@ -99,7 +99,13 @@ class AuthRepositoryImpl @Inject constructor(
                 ownerId = null
             )
 
-            userRef.set(newUser).await()
+            userRef.set(
+                mapOf(
+                    "name" to newUser.name,
+                    "email" to newUser.email,
+                    "ownerId" to newUser.ownerId
+                )
+            ).await()
             newUser
         }
 
@@ -135,6 +141,7 @@ class AuthRepositoryImpl @Inject constructor(
         // 5. Salvar no Room
         userDao.saveUserDao(user.toEntity())
     }
+
 
     override suspend fun signUpWithEmailAndPassword(
         name: String,
