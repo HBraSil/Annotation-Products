@@ -3,13 +3,16 @@ package com.example.anotafacil.presentation.auth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.anotafacil.domain.repository.AuthRepository
+import com.example.anotafacil.presentation.home.HomeEvent
 import com.example.anotafacil.ui.validation.EmailValidator
 import com.example.anotafacil.ui.validation.NameValidator
 import com.example.anotafacil.ui.validation.PasswordValidator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -25,6 +28,8 @@ class AuthViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
+    private val _uiEvent = MutableSharedFlow<AuthEvent>()
+    val uiEvent = _uiEvent.asSharedFlow()
 
     fun updateName(name: String) {
         val isNameValid = NameValidator.isNameValid(name)
@@ -117,26 +122,29 @@ class AuthViewModel @Inject constructor(
                     _uiState.update { it.copy(success = true) }
                 }
                 .onFailure { throwable ->
-                    _uiState.update { it.copy(error = throwable.message) }
+                    println("ONFAILURE DIZ: ${throwable.message}")
+                    _uiEvent.emit(
+                        AuthEvent.ShowMessage(throwable.message)
+                    )
                 }
 
+            _uiState.update { it.copy(isLoading = false) }
         }
     }
+
 
     fun loginWithGoogle() {
         _uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {
-            println("CAIUS AQUI NO LOGINWITH GOOGLE")
             authRepository.loginWithGoogle()
                 .onSuccess {
                     _uiState.update { it.copy(success = true) }
                 }
                 .onFailure { throwable ->
-                    _uiState.update { it.copy(error = throwable.message, isLoading = false) }
+                    AuthEvent.ShowMessage(throwable.message)
                 }
 
-            delay(500.milliseconds)
-            _uiState.update { it.copy(error = null, isLoading = false) }
+            _uiState.update { it.copy(isLoading = false) }
         }
     }
 
@@ -163,11 +171,10 @@ class AuthViewModel @Inject constructor(
                     _uiState.update { it.copy(success = result) }
                 }
                 .onFailure { throwable ->
-                    _uiState.update { it.copy(error = throwable.message) }
+                    AuthEvent.ShowMessage(throwable.message)
                 }
 
-            delay(500.milliseconds)
-            _uiState.update { it.copy(error = null, isLoading = false) }
+            _uiState.update { it.copy(isLoading = false) }
         }
     }
 }
@@ -189,3 +196,7 @@ data class FieldState(
     val fieldError: String? = null,
     val isValid: Boolean = false,
 )
+
+sealed interface AuthEvent {
+    data class ShowMessage(val message: String?) : AuthEvent
+}

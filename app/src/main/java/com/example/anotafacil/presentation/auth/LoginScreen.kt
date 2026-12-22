@@ -6,7 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,7 +36,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -57,6 +55,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.anotafacil.ui.components.EasyNoteButtonWithoutRippleEffect
 import com.example.anotafacil.ui.components.EasyNotesTextField
 import com.hilquias.anotafacil.R
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+
 
 @Composable
 fun LoginScreen(
@@ -66,6 +67,8 @@ fun LoginScreen(
     onSignUpClick: () -> Unit = {}
 ) {
     val uiState by authViewModel.uiState.collectAsState()
+    val uiEvent by authViewModel.uiEvent.collectAsState(initial = null)
+
 
 
     LaunchedEffect(uiState.success) {
@@ -74,6 +77,7 @@ fun LoginScreen(
 
     LoginContent(
         uiState = uiState,
+        uiEvent = authViewModel.uiEvent,
         onForgotPasswordClick = onForgotPasswordClick,
         onGoogleLoginClick = authViewModel::loginWithGoogle,
         onEmailChange = authViewModel::updateEmail,
@@ -88,6 +92,7 @@ fun LoginScreen(
 @Composable
 fun LoginContent(
     uiState: AuthUiState = AuthUiState(),
+    uiEvent: Flow<AuthEvent> = flowOf(),
     onEmailChange: (String) -> Unit = {},
     onPasswordChange: (String) -> Unit = {},
     onForgotPasswordClick: () -> Unit = {},
@@ -98,9 +103,15 @@ fun LoginContent(
     var isPasswordVisible by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
-    LaunchedEffect(uiState.error) {
-        uiState.error?.let {
-            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+    LaunchedEffect(Unit) {
+        uiEvent.collect { event ->
+            if (event is AuthEvent.ShowMessage) {
+                Toast.makeText(
+                    context,
+                    event.message,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
     }
 

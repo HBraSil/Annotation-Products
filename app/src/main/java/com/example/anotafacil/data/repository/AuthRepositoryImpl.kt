@@ -11,6 +11,7 @@ import com.example.anotafacil.domain.model.UserRole
 import com.example.anotafacil.domain.model.toEntity
 import com.example.anotafacil.domain.repository.AuthRepository
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.FirebaseFirestore
@@ -71,7 +72,11 @@ class AuthRepositoryImpl @Inject constructor(
             saveAuthenticatedUser(firebaseUser)
 
             Result.success(true)
-        } catch (e: Exception) {
+        } catch (e: FirebaseAuthInvalidCredentialsException) {
+            // E-mail ou senha incorretos
+            Result.failure(Exception("E-mail ou senha incorretos"))
+        }
+        catch (e: Exception) {
             Result.failure(e)
         }
     }
