@@ -23,6 +23,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -53,6 +54,7 @@ class CustomersViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(CustomersUiState())
     val uiState = _uiState.asStateFlow()
+    private val allCustomers = MutableStateFlow<List<Customer>>(emptyList())
 
     val cityIdFlow = savedStateHandle
         .getStateFlow<String?>("cityId", null)
@@ -148,9 +150,7 @@ class CustomersViewModel @Inject constructor(
                     // Usar .fold() trata de forma funcional e limpa os dois estados
                     result.fold(
                         onSuccess = { customers ->
-                            _uiState.update {
-                                it.copy(customers = customers)
-                            }
+                            allCustomers.value = customers
                         },
                         onFailure = { error ->
                             _uiState.update {
@@ -184,22 +184,18 @@ class CustomersViewModel @Inject constructor(
 
     private fun observeSearchQuery() {
         viewModelScope.launch {
-            _uiState
-                .map { it.searchQuery }
-                .distinctUntilChanged()
-                .collect { query ->
-
-                    _uiState.update { state ->
-                        state.copy(
-                            customers = state.customers.filter { customer ->
-                                customer.name.contains(
-                                    query,
-                                    ignoreCase = true
-                                )
-                            }
-                        )
-                    }
+            combine(
+                allCustomers,
+                _uiState.map { it.searchQuery }.distinctUntilChanged()
+            ) { customers, query ->
+                customers.filter { customer ->
+                    customer.name.contains(query, ignoreCase = true)
                 }
+            }.collect { filteredCustomers ->
+                    _uiState.update { state ->
+                        state.copy(customers = filteredCustomers)
+                    }
+            }
         }
     }
 
