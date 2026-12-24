@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Update
 import com.example.anotafacil.data.entity.ProductEntity
 import com.example.anotafacil.domain.model.SyncStatus
+import kotlinx.coroutines.flow.Flow
 import kotlin.uuid.Uuid
 
 
@@ -31,7 +32,7 @@ interface ProductDao {
     ): List<ProductEntity>
 
     @Query("SELECT * FROM product WHERE (ownerId = :ownerId OR ownerId = '') ORDER BY name ASC")
-    suspend fun getAllProducts(ownerId: String): List<ProductEntity>
+    fun getAllProducts(ownerId: String): Flow<List<ProductEntity>>
 
     @Query("SELECT * FROM product WHERE price > 0 AND (ownerId = :ownerId OR ownerId = '')")
     suspend fun getProductsWithDefinedPrice(ownerId: String): List<ProductEntity>

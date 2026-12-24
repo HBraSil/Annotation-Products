@@ -41,7 +41,7 @@ import com.example.anotafacil.presentation.new_purchase.NewPurchaseScreen
 import com.example.anotafacil.presentation.onboarding.RoleSectionScreen
 import com.example.anotafacil.presentation.onboarding.subscription.SubscriptionScreen
 import com.example.anotafacil.presentation.onboarding.verification_code.VerificationCodeScreen
-import com.example.anotafacil.presentation.price_definition.PriceDefinitionScreen
+import com.example.anotafacil.presentation.profile.price_definition.PriceDefinitionScreen
 import com.example.anotafacil.presentation.profile.ProfileScreen
 import com.example.anotafacil.presentation.profile.manage_sellers.ManageSellersScreen
 import com.example.anotafacil.presentation.sales_overview.SalesOverviewScreen

@@ -124,8 +124,8 @@ fun ForgotPasswordContent(
 
             Text(
                 text = "Digite seu e-mail para receber as instruções e redefinir seu acesso.",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 lineHeight = 26.sp
             )
 
@@ -133,8 +133,8 @@ fun ForgotPasswordContent(
 
             Text(
                 text = "E-mail cadastrado",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             Spacer(modifier = Modifier.height(8.dp))

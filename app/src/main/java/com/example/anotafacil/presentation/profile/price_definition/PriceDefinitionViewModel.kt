@@ -1,4 +1,4 @@
-package com.example.anotafacil.presentation.price_definition
+package com.example.anotafacil.presentation.profile.price_definition
 
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -27,14 +27,23 @@ class PriceDefinitionViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val products = productRepository.getAllProducts().map { product ->
-                Product(
-                    id = product.id,
-                    name = product.name,
-                    price = product.price
-                )
+            productRepository.getAllProducts().collect { products ->
+
+                val items = products.map { product ->
+                    Product(
+                        id = product.id,
+                        name = product.name,
+                        price = product.price
+                    )
+                }
+
+                _uiState.update {
+                    it.copy(
+                        items = items,
+                        originalItems = items
+                    )
+                }
             }
-            _uiState.update { it.copy(items = products, originalItems = products) }
         }
     }
 

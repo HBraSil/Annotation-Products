@@ -1,9 +1,7 @@
 package com.example.anotafacil.domain.usecase
 
-import com.example.anotafacil.data.network.RemoteDatabase
 import com.example.anotafacil.domain.model.Purchase
 import com.example.anotafacil.domain.model.UserRole
-import com.example.anotafacil.domain.model.toEntity
 import com.example.anotafacil.domain.repository.CustomerRepository
 import com.example.anotafacil.domain.repository.UserRepository
 import jakarta.inject.Inject

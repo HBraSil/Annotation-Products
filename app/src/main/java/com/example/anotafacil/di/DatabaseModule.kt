@@ -29,19 +29,19 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context, productDaoProvider: Provider<ProductDao>, scope: CoroutineScope): AppDatabase =
-        Room.databaseBuilder(
-            context,
-            AppDatabase::class.java,
-            "app_database"
-        )
+        Room
+            .databaseBuilder(
+                context,
+                AppDatabase::class.java,
+                "app_database"
+            )
             .addCallback(
                 DatabaseCallback(
                     productDaoProvider = productDaoProvider,
                     scope = scope
                 )
             )
-            .fallbackToDestructiveMigration(false)
-        .build()
+            .build()
 
     @Provides
     fun provideUserDao(database: AppDatabase) = database.userDao()

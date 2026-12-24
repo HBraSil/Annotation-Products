@@ -42,8 +42,8 @@ class DatabaseCallback(
         }
     }
 
-    override fun onOpen(db: SupportSQLiteDatabase) {
+    /*override fun onOpen(db: SupportSQLiteDatabase) {
         super.onOpen(db)
         db.execSQL("PRAGMA foreign_keys = ON;")
-    }
+    }*/
 }

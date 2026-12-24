@@ -189,6 +189,7 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
+
     override suspend fun resetPassword(email: String): Result<Unit> {
         return try {
             firebaseAuth.setLanguageCode("pt")

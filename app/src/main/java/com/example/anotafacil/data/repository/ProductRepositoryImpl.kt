@@ -7,6 +7,9 @@ import com.example.anotafacil.domain.model.UserRole
 import com.example.anotafacil.domain.model.toProductEntity
 import com.example.anotafacil.domain.repository.ProductRepository
 import com.example.anotafacil.domain.repository.UserRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class ProductRepositoryImpl @Inject constructor(
@@ -19,9 +22,12 @@ class ProductRepositoryImpl @Inject constructor(
         return currentUser.currentOwnerUid
     }
 
-    override suspend fun getAllProducts(): List<Product> {
-        val ownerId = currentOwnerId() ?: return emptyList()
-        return productDao.getAllProducts(ownerId).map { it.toProductDomain() }
+    override suspend fun getAllProducts(): Flow<List<Product>> {
+        val ownerId = currentOwnerId() ?: return flowOf(emptyList())
+
+        return productDao.getAllProducts(ownerId).map { products ->
+            products.map { it.toProductDomain() }
+        }
     }
 
     override suspend fun getProductsWithDefinedPrice(): List<Product> {

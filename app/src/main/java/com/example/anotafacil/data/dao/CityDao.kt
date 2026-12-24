@@ -22,7 +22,7 @@ interface CityDao {
 
 
     @Query("SELECT * FROM city WHERE ownerId = :ownerId ORDER BY name ASC")
-    fun getAll(ownerId: String): List<CityEntity>
+    suspend fun getAll(ownerId: String): List<CityEntity>
 
 
     @Query("SELECT * FROM city WHERE id = :id AND ownerId = :ownerId")
